@@ -1,0 +1,18 @@
+﻿EV40 Hidrolik Asansör Kontrol Kartı — Y18 Üretim Paketi (200 × 115 mm)
+======================================================================
+Tarih: 2026-12-16
+DRC: 0 hata, 0 bağlantısız | JLCPCB BOM: 90 satır, 262 parça (LCSC eksik: 0)
+
+Y18 Yenilikleri (Bucher / GMV / Blain / Debimetre / PWM / CAN Hazırlığı):
+1. J18 (ENKODER/DEBI, 4P 3.81mm: +24 | A | B | 0V):
+   - Çift kanallı 24V HTL hızlı opto (2x HCPL-0601, GPIO7 & GPIO5).
+   - Kuyu enkoderi, tek kanal pulse debimetre veya A/B quadrature debimetre (Kracht/VSE).
+2. J22 (PWM VALF 24V, 4P 5.08mm: +24 | P1- | +24 | P2-) + F6 (5A TR5):
+   - PCA9685PW (I2C 0x40) + 2x AOD4184A MOSFET + SS54 Schottky diyot.
+   - Bucher LRV/iValve veya Blain SEV oransal PWM bobinleri için 24V / 2.5A çıkış.
+3. J23 (CAN-BUS, 3P 3.81mm: H | L | GND):
+   - MCP2515 (SPI, CS=GPIO6, INT=GPIO26) + 8 MHz kristal + TJA1051T/3 + 120R + SM712.
+   - CANopen Lift (CiA 417) hazır.
+4. GPIO Taşıma: LED_OK, LED_ERR, SW1/SW_CFG-1 TCA9555 (U13) pinlerine taşındı.
+5. Y17 & Y16 Özellikleri Korundu: J20 (BOBIN BES 24-230V, F5 5A), J4-J6 (2 kablolu valf),
+   J2 (A/B), J3 (C/D), J21 (I/G1), J12 (Basınç), J13 (Yedek 4-20mA / Debimetre / 2. Basınç).

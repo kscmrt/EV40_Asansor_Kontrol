@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+
+# Runtime data written by the controller on the Pi (logs, ride/datalog
+# CSVs, counters) -- device state, not source.
+data/
+
+# On-device backups made while hot-fixing (e.g. *.bak-20261123)
+*.bak-*
+
+# Local dev virtualenv
+.venv/
+.pytest_cache/

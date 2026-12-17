@@ -1,0 +1,464 @@
+# ev40-controller configuration.
+# Own format - not compatible with lift.properties. Action verbs are explicit
+# (output:<n>:on, speed:<name>, wait:<ms>, wait:high, soft_stop, fault, recover,
+# track_buildup) instead of the vendor's positional/symbolic shorthand.
+
+gpio:
+  backend: rpi           # mock (dev machine) | rpi (real Raspberry Pi)
+  poll_interval_ms: 50
+
+directions:
+  up:
+    inputs: [27, 22, 17]   # [low-speed request, high-speed request, inspection]
+    outputs: [19]
+    transitions:
+      "0": ["output:19:off"]
+      "1-0": ["soft_stop", "output:19:off"]
+      "0-2": ["output:19:off"]
+      "3": ["output:19:on", "speed:initial", "track_buildup", "speed:high"]
+      "0-1": ["wait:high", "output:19:on", "speed:re_levelling", "speed:re_levelling"]
+      "3-1": ["speed:low", "recover"]
+      # Already moving at low/re-levelling speed when the high request
+      # arrives (late high signal, or high again after 3-1): ramp straight
+      # to high instead of the "3" start sequence (0 Hz + build-up wait),
+      # which stopped the car and restarted it (site test 2026-12-11).
+      # "+moving": only while the car moves -- from standstill "3" runs.
+      "1-3+moving": ["output:19:on", "speed:high"]
+      "4": ["output:19:off"]
+      "5": ["wait:50", "output:19:on", "speed:intermediate"]
+      "7": ["fault"]
+
+  down:
+    inputs: [24, 23, 17]   # [low-speed request, high-speed request, inspection]
+    outputs: [18, 12]
+    # lift.properties' own tokens are OutputSetter bitmasks over [18,12] (bit0=18,
+    # bit1=12) -- confirmed from disassembly that setValue(bitmask) sets EVERY
+    # configured output pin explicitly from its bit, not just the ones "mentioned".
+    # #1=18:on+12:off, #3=18:on+12:on, #0=both off, bare "#"=no-op (do nothing).
+    # Each transition below now spells out every bit explicitly (incl. redundant
+    # ones) to match that exactly, instead of only touching the pin that changes.
+    transitions:
+      "1": ["output:18:on", "output:12:off", "wait:500", "output:18:on", "output:12:on"]
+      "3": ["output:18:on", "output:12:off", "wait:500", "output:18:on", "output:12:on"]
+      "5": ["output:18:on", "output:12:off", "wait:500", "output:18:on", "output:12:on"]
+      "5-1": ["output:18:on", "output:12:on"]
+      "2": []
+      "2-0": ["wait:500", "output:18:off", "output:12:off"]
+      "3-1": ["output:18:on", "output:12:on"]
+      # Low request alone first, then high (site test 2026-12-11): both
+      # coils are already on from "1", so keep them on. The "3" sequence
+      # would drop coil 12 for 500 ms and jerk the car.
+      "1-3": ["output:18:on", "output:12:on"]
+      "0": ["output:18:on", "output:12:off", "wait:500", "output:18:off", "output:12:off"]
+      "4": ["output:18:off", "output:12:off"]
+      "6": ["output:18:off", "output:12:off"]
+      "4-0": ["output:18:off", "output:12:off"]
+      "5-4": ["output:18:on", "output:12:off", "wait:500", "output:18:off", "output:12:off"]
+      "7": ["fault"]
+
+signal:
+  ok_pin: 6
+  error_pin: 5
+  interval_ms: 200
+
+modbus:
+  backend: serial         # mock (dev machine) | serial (real RS485)
+  port: /dev/ttyAMA0      # matches the real device's own lift.properties (Pi onboard UART)
+  baudrate: 115200
+  parity: N
+  stopbits: 1
+  timeout_ms: 200
+  local_echo: true        # MAX485 echoes TX back to RX -- pymodbus handle_local_echo
+
+inverter:
+  # yaskawa (tested on the GA700) | abb (ACS580, written from ABB's manual,
+  # NOT yet tested on a real drive -- see src/ev40ctl/drives/abb.py for the
+  # panel settings it needs first). For abb, on_address/on_value/
+  # value_address are ignored, and `frequency_scaling_hz: 50.0` (46.02)
+  # sets what reference 20000 means.
+  # Modbus profiles from the manufacturers' manuals, NOT yet tested on a
+  # real drive (src/ev40ctl/drives/profiles.py; keypad checklist on the
+  # Sürücü tab / drives/catalog.py): danfoss | siemens | schneider | invt |
+  # inovance | mitsubishi | fuji. For these, frequency_scaling_hz is the Hz
+  # that the drive's 100 % reference means (Danfoss 3-03, Siemens p2000,
+  # Inovance F0-10). Baud limits: schneider and fuji 38400, invt 57600 --
+  # set modbus.baudrate to match.
+  # terminal: any drive wired to the new board's J15 (RUN dry contact),
+  # J16 (fault input) and J17 (0-10 V reference); no Modbus. Settings go in
+  # an optional `terminal:` block here, e.g.
+  #   terminal: {max_hz: 50, run_output: 0, reset_output: 3, fault_input: 0,
+  #              fault_active_high: false, ao_gain_correction: 1.0}
+  driver: yaskawa
+  slave_id: 0x1F
+  on_address: 1            # holding register that enables/disables the drive
+  on_value: 9
+  value_address: 2         # holding register for speed/frequency reference
+  poll_interval_ms: 1000
+  retries: 2
+  # Writes control/drive_init.py's DRIVE_DEFAULTS (ported from the real
+  # device's own hydro.defaults) to the drive once at startup -- includes
+  # b1-01/b1-02 (puts the drive into Modbus-controlled run/frequency mode
+  # in the first place). Starts false: review REVERSE_ENGINEERING_NOTES.md's
+  # "RESOLVED: the full 22-entry Yaskawa group table, and hydro.defaults"
+  # section first, and note the one line (0A.H2-01, a safety-adjacent
+  # parameter) that is deliberately NOT included.
+  apply_defaults_on_start: true
+  # Writes control/motor_init.py's 7 confirmed nameplate-derived Yaskawa
+  # E1/E2 parameters (voltage, frequency, current, no-load current,
+  # resistance, pole count) from the `motor:` section below. Starts false
+  # -- the motor: values below are still placeholders except pole_count;
+  # fill in the real nameplate data (voltage/current/power/rpm/resistance)
+  # via the web UI's Motor tab or this file before enabling.
+  apply_motor_params_on_start: false
+  # Which real drive is installed -- "ga700" or "l1000h". Informational/
+  # UI-facing for now (shown + editable on the Gelişmiş tab); doesn't
+  # change which registers get written. Both share most of the confirmed
+  # parameter map (cross-checked against the GA700 manual's own hex
+  # table this session), with one known exception: the H1 group (digital
+  # input function select) -- see control/yaskawa_params.py.
+  model: ga700
+  # E2-01 read back 470 for the 47 A nameplate on this 18.5 kW GA700 ->
+  # motor-current parameters are in 0.1 A here (smaller sizes: 0.01).
+  current_unit_a: 0.1
+  # Optional, for the UI's allowed ranges (see param_limits.py):
+  # voltage_class: 400 or 200 (drive supply class -> motor voltage range).
+  # rated_current_a: drive rated output current from its nameplate (CIPR);
+  #   when set, motor current is limited to 10-200 % of it (E2-01 range).
+  voltage_class: 400
+
+speeds:                    # m/s, converted to a frequency reference by the driver
+  # Small pump speed during the up start's pressure build-up (track_buildup):
+  # at 0 Hz no pressure builds and the wait always timed out (site,
+  # 2026-12-11). Too small to lift the car; about 2-3 Hz.
+  initial: 0.015
+  # high/low come from AccelerationParameters.target / DecelerationParameters.target
+  # in your parameters.txt (acceleration/deceleration lines), confirmed by
+  # disassembling pro-hydro's Installation::speedToFlow() -- both target
+  # fields feed that same speed->flow conversion, so they really are m/s.
+  # BUT: with your real installation numbers (70mm/2 rams/1:1/100 l/min@50Hz)
+  # 0.8 m/s computes to ~209 Hz, which is not realistic for a hydraulic pump
+  # drive. Left in as the field's own recorded starting point -- calibrate
+  # via conversion_factor/conversion_offset below once you have a real
+  # measured car speed, don't treat 0.8 as trustworthy until then.
+  high: 0.6
+  low: 0.06
+  levelling: 0.15            # from your parameters.txt: levelling = 0.04 1000
+  intermediate: 0.2          # from your parameters.txt: intermediateSpeed = 0.200000
+  # CONFIRMED (official EV40-F User Manual, Table 1 + Section 6.1.2): a
+  # distinct "re-levelling speed" (0.01-0.15 m/s) exists, used ONLY when the
+  # up direction goes straight from idle to just the "A" (low) signal with
+  # no "B" (high) -- our "0-1" transition. We previously reused "levelling"
+  # here by mistake; fixed to use this separate value. NOT found anywhere in
+  # your real parameters.txt (no "relevelling" key) -- defaulted to match
+  # "levelling" until you observe real re-levelling behaviour and tune it
+  # via the web UI (valid range per the manual: 0.01-0.15 m/s).
+  re_levelling: 0.15
+
+# Physical installation parameters used to convert speed(m/s) -> pump drive
+# frequency(Hz). Pulled from your own device's saved parameters.txt:
+#   installation = 70 2 1        -> ram_diameter_mm, number_of_rams, suspension_ratio
+#   flow = 100.000000            -> rated_flow_lpm
+#   flowConversion = 1.13 0      -> conversion_factor, conversion_offset
+installation:
+  ram_diameter_mm: 110
+  number_of_rams: 1
+  suspension_ratio: 2
+  rated_flow_lpm: 180
+  rated_frequency_hz: 50.0
+  conversion_factor: 1.13      # site calibration, tune from measured speed
+  conversion_offset: 0
+
+# minpressure = 15.000000 (empty-car static pressure, bar) from your
+# parameters.txt -- not yet consumed by any module; keep it here as the
+# reference value for whichever alarm/limit logic you add next.
+min_pressure_bar: 15.0
+
+sensors:
+  pressure:
+    backend: mcp3002        # mock | mcp3002
+    spi_ce: 0
+    spi_channel: 0
+    factor: 0.288        # EPT 0-250 bar 4-20 mA (2026-12-16): 4 mA = raw 217, 20 mA ~ 1085
+    # Zero-point calibrated 2026-10-09: sensor just physically connected,
+    # elevator not yet commissioned (pump off, no hydraulic pressure --
+    # confirmed by user), so true pressure at that moment was 0 bar. Old
+    # offset=-25 was a leftover placeholder from the disconnected-sensor
+    # state (raw=0 -> -25 bar, used as the "invalid reading" signal, see
+    # io/adc.py's `bar <= 0` check) -- not a real calibration. Averaged 15
+    # live readings at raw~216 and solved offset so bar=0 there: -24.47.
+    # Re-calibrate again once you have a known non-zero reference pressure
+    # (e.g. a mechanical gauge) to also confirm `factor` (the slope), not
+    # just this zero offset.
+    offset: -62.5
+    # Readings jittered ~0.5 bar across 15 back-to-back samples at a known
+    # zero-pressure state -- turned sample averaging on (was 1/disabled)
+    # per the note below to cut that noise.
+    # CONFIRMED gap (REVERSE_ENGINEERING_NOTES.md "Sensors.cpp"): the real
+    # device averages N ADC samples per reading to cut noise; we did a
+    # single raw read. 1 = old behaviour exactly (disabled). Try 4-8 if you
+    # see pressure readings jitter more than expected.
+    sample_count: 8
+  temperature:
+    backend: w1           # mock | w1
+    interval_s: 10
+    max_errors: 4
+    # Same AveragingSensor gap as pressure above. Each 1-Wire read takes
+    # ~750ms, so keep this low (or 1) unless you have a specific noise issue.
+    sample_count: 1
+    # CONFIRMED gap ("W1t.cpp"/TemperatureInhibitListener): the real device
+    # suppresses temperature reads while a specific GPIO input is active
+    # (likely noise avoidance near an energized relay/valve). WHICH pin is
+    # installation-specific wiring we never confirmed from disassembly --
+    # null (disabled) until you identify it on your own board, if at all.
+    inhibit_pin:
+
+api:
+  host: 0.0.0.0
+  port: 8080
+  service_pin: ""            # uzaktan erişimde (Tailscale) boş bırakılmazsa POST'lar PIN ister
+
+# Motor nameplate data for the Yaskawa drive's V/f tuning (E1/E2 parameter
+# group). Fill in from your motor's nameplate -- these are placeholders
+# EXCEPT pole_count (confirmed: SB brand, 2-pole motor). rpm=1450 below is
+# a leftover 4-pole-typical placeholder -- a real 2-pole motor at 50Hz runs
+# close to 2900 RPM (3000 sync minus slip); replace with the real nameplate
+# RPM once you read it off the motor.
+motor:
+  voltage: 400
+  frequency: 50
+  power_kw: 18.4
+  current_a: 47
+  rpm: 2760
+  noload_current_a: 6
+  resistance_ohm: 1.2
+  pole_count: 2   # confirmed: SB, 2-pole asynchronous -- used for Yaskawa E2-04
+  # SB motor catalog code (see catalog/sb_motors.py), e.g. "SBBL193". Empty
+  # until picked from the UI's "SB Motor Modeli" dropdown, which then
+  # autofills voltage/frequency/power_kw/current_a from the catalog entry.
+  # CROSS-CHECK FLAG (not yet resolved): no catalog entry for ANY power
+  # rating matches this section's current rpm=1450 (every 3-phase SB lift
+  # motor in the catalog is 2-pole, i.e. ~2850-2950rpm at 50Hz, not 1450 --
+  # that's a 4-pole speed) or current_a=22 at 11kW (catalog's 11kW entries
+  # run 26-27A at 400/415V, or 46A at 230V -- nothing near 22A). Don't trust
+  # rpm/current_a here until confirmed against the real nameplate on site;
+  # see REVERSE_ENGINEERING_NOTES.md "SB/SEIM catalog cross-check".
+  model: "SBBL934"
+
+# Speed/acceleration curve shape. levelling/intermediate are shared with
+# `speeds:` above (kept in sync by the UI). acc/dec start/end confirmed by
+# disassembling CurveParameters::load() in pro-hydro (reads: uint32 startMs,
+# uint32 endMs, double value -- the 4th field on acceleration is a bool
+# "align" flag). Your parameters.txt:
+#   acceleration = 1000 2000 0.8 1  -> start=1.0s end=2.0s value=0.8 align=true
+#   deceleration = 700 1500 0.06    -> start=0.7s end=1.5s value=0.06
+# The "value" fields feed Installation::speedToFlow() (confirmed by
+# disassembly) so they're mirrored into nominal_speed_ms -- see the big
+# calibration caveat on speeds.high above.
+#
+# min_raise_bar/min_drop_bar/stabilize_s drive the track_buildup action
+# (control/tracker.py's PressureTracker, our own simplified stand-in for
+# pro-hydro's Tracker.cpp): while align_buildup is true, "track_buildup" in
+# the up/"3" transition polls pressure and ends the build-up phase early
+# once it has risen by min_raise_bar then fallen back by min_drop_bar and
+# held for stabilize_s -- instead of blindly waiting out acc_time_s.
+# CONFIRMED from your parameters.txt: "initial = 1 0.3 0 0 6 0.005 3000 200"
+# traced via InitialParameters::load() -> PressureDeltas::load() (first 2
+# values) + Offset start/end (next 4) + initialTime/stabilizationTime
+# (last 2, ms): min_raise=1.0 bar, min_drop=0.3 bar, initialTime=3000ms
+# (matches acc_time_s=3 above), stabilizationTime=200ms=0.2s.
+curve:
+  nominal_speed_ms: 0.6
+  levelling_speed_ms: 0.15
+  re_levelling_speed_ms: 0.15
+  intermediate_speed_ms: 0.2
+  acc_start_s: 1
+  acc_end_s: 2
+  acc_time_s: 3
+  dec_start_s: 0.7
+  dec_end_s: 1.5
+  dec_time_s: 2.2
+  # Longest wait at the "initial" speed for the up-ride pressure build-up (track_buildup).
+  # acc_time_s / dec_time_s above are the ramp times to high / low speed;
+  # acc_start_s..dec_end_s are only the recorded parameters.txt values.
+  buildup_timeout_s: 3
+  # Ramp to high when already moving (up "1-3": low first, then high).
+  low_to_high_time_s: 3
+  # Start ramp to re-levelling / initial / levelling / intermediate speed
+  # (0 = jump directly). The re-levelling start jumped to ~8 Hz at once.
+  start_time_s: 0.6
+  align_buildup: true
+  min_raise_bar: 3.03
+  min_drop_bar: 0.15
+  stabilize_s: 0.2
+  soft_stop_time_s: 0.15
+  # From the same "initial" line -- not yet consumed by any module (the
+  # curve.html UI calls these startOffsetPressure/startOffsetSpeed and
+  # endOffsetPressure/endOffsetSpeed, shown only at the highest security
+  # level). Recorded here so the value isn't lost, not wired to anything.
+  initial_start_offset_pressure_bar: 0
+  initial_start_offset_speed_ms: 0
+  initial_end_offset_pressure_bar: 6
+  initial_end_offset_speed_ms: 0.005
+
+# From your parameters.txt: alarm1 = 0 90 0, alarm2 = 0 90 0,
+# recovery = 3000 300, powerlimit = -1000.000000 (-1000 == "no limit" in
+# the stock UI's "no.limit" placeholder convention).
+# recovery = 3000 300 -> max_levelling_time_s = 3000ms = 3s (matches the
+# field below exactly). The second number (300) is NOT confirmed to be
+# frequency_increase_pct -- we don't have a disassembly-traced field order
+# for the "recovery" line the way we do for e.g. "initial". Left unset
+# (feature disabled) below rather than guessing a scale factor for 300.
+limits:
+  alarm1_low_bar: 0
+  alarm1_high_bar: 90
+  alarm1_max_temp_c: 70
+  alarm1_pin: 20          # own choice -- contact output GPIO for alarm 1, not from parameters.txt
+  # CONFIRMED (official EV40-F User Manual Section 4.11): pressure switches
+  # are configurable NO (normally open) or NC (normally closed). Our own
+  # alarm1_pin/alarm2_pin GPIO outputs are physically different wiring than
+  # the stock product's drive-relay (M3-M4/M5-M6) outputs -- see
+  # REVERSE_ENGINEERING_NOTES.md for why we did not replicate the drive-side
+  # routing -- but the NO/NC *logic* (which polarity means "alarm active")
+  # applies the same way regardless of which hardware carries the signal.
+  alarm1_nc: false
+  alarm2_enabled: true
+  alarm2_low_bar: 0
+  alarm2_high_bar: 90
+  alarm2_max_temp_c: 70
+  alarm2_pin: 21          # own choice -- contact output GPIO for alarm 2
+  alarm2_nc: false
+  # CONFIRMED (Section 6.3.2 "Levelling speed control", Figure 38): if
+  # levelling takes longer than this, frequency automatically increases
+  # (see frequency_increase_pct) to recover from a weak pump. 3s matches
+  # parameters.txt's "recovery = 3000 300" first field (3000ms) exactly.
+  max_levelling_time_s: 3
+  # Drive max output frequency = Yaskawa E1-04 (site: 50 Hz). Every
+  # frequency command is clamped to it (drives/limit.py): above it the
+  # GA700 rejects the write. Empty = motor rated frequency.
+  max_frequency_hz: 50.0
+  # CONFIRMED range (Section 4.11 screenshot, Figure 31): 1-50 (% gain per
+  # 3s travel). 20 is the example value shown in that same screenshot, NOT
+  # a disassembly-confirmed factory default -- null (disabled) until you
+  # have a reason to enable it; set to e.g. 20 to match the manual's
+  # example. See the "recovery = 3000 300" caveat above for why this isn't
+  # derived from your real parameters.txt.
+  frequency_increase_pct:
+  power_limit_kw:        # null == no limit
+
+# From your parameters.txt: loss = 0 -0.5 170 0 -- field order not yet
+# confirmed (see comment above), treat these as starting points to tune
+# against real ride data rather than authoritative.
+loss:
+  rc: 0
+  zero: 0
+  slip_factor: 0
+  vpower: -0.5
+  torque_gain_factor: 0
+  torque_gain_offset: 100
+
+  loss_estimator_factor: 170
+  # Writes the computed torque-compensation value to the Yaskawa drive's
+  # C4-01 register (confirmed address 0x0215) on every speed change while
+  # raised/stabilized. Starts false on purpose -- watch the "computed, not
+  # written" debug log for a while first (with your real loss.*/torque
+  # values this currently always computes exactly 100, the drive's factory
+  # default gain) before flipping this on against the mock or real drive.
+  write_to_hardware: false
+# Oil viscosity-temperature constants (ASTM D341 Walther equation, see
+# control/viscosity.py). From your parameters.txt: viscosity = 9.36378 3.66229.
+oil:
+  viscosity_a: 9.36378
+  viscosity_b: 3.66229
+
+mode:
+  value: 0   # 0=normal, 1=learning, 2=pressure-test
+
+# control/learn.py's LearnTracker: after min_runs completed "up" rides while
+# mode.value==1, suggests curve.min_raise_bar/min_drop_bar from the observed
+# pressure rise. Learning is blocked below min_temp_c (cold oil gives
+# unreliable viscosity behaviour), mirroring the stock UI's
+# "mode.probe.disabled" gating.
+learn:
+  min_temp_c: 15
+  min_runs: 3
+
+  continuous: true
+system:
+  identification: "ev40-controller-dev"
+  version: "0.1.0-dev"
+
+# SEIM pump model selection (see catalog/seim_pumps.py). Informational/
+# UI-facing only -- the pump itself has no Modbus connection, it's driven
+# mechanically off the same shaft/coupling as the motor, so nothing here
+# feeds a register write. Lets the UI show the pump's catalog flow/power
+# reference alongside the motor's electrical data.
+pump:
+  model: "PAP045#4A"
+
+# Kuyu enkoderi (yeni kart J18: 0V / +24V / A, HCPL-0601 -> GPIO7) ve
+# mesafeye göre yavaşlama -- io/encoder.py, control/shaft.py.
+# enabled / pin / pulses_per_rev / pulley_diameter_mm: yeniden başlatma gerekir.
+# Regülatör halatı kabinle 1:1 gider (askı oranı fark etmez):
+#   mm/darbe = pi * pulley_diameter_mm / pulses_per_rev
+# distance_slowdown yalnız yukarı yönde çalışır ve en az min_rides normal
+# sefer öğrenildikten sonra devreye girer; kapalıyken enkoder yalnız ölçer.
+encoder:
+  enabled: false
+  backend: rpi            # rpi | mock
+  pin: 7
+  pulses_per_rev: 1024
+  pulley_diameter_mm: 200
+  distance_slowdown: false
+  creep_target_mm: 60     # hedef yavaş seyir mesafesi
+  safety_margin_mm: 30    # öğrenilen en kısa yavaşlama mesafesinden düşülen pay
+  min_rides: 5
+  window: 10              # son kaç sefer dikkate alınır
+
+# Programlanabilir giriş/çıkışlar (control/io_functions.py, web arayüzü
+# "Giriş / Çıkış" sayfası). Vana röleleri K1-K3 ve kumanda girişleri
+# A/B/C/D/I sabittir, burada yoktur. Adlar (G1-G4, Ç1-Ç7) kartta yazar.
+# G2-G4 (J16) ve Ç4-Ç7 (J15) yeni kartın
+# TCA9555 genişleticisindedir; klemens modlu sürücü (inverter.driver:
+# terminal) RUN/reset/arıza kanallarını kendisi kullanır.
+# Giriş işlevleri: none | pump_stop | alarm | drive_reset | log
+# Çıkış işlevleri: none | alarm1 | alarm2 | ready | moving | up | down |
+#                  pump | drive_fault | error | ext_alarm | pump_stop
+# _invert: giriş için NC kontak (enerjisizken aktif); çıkış için işlev
+# doğruyken kontak AÇIK.
+io:
+  in6_function: none      # G1: J3 G1± 230 V AC (GPIO16)
+  in6_invert: false
+  di1_function: none      # G2: J16 G2± 24 V DC
+  di1_invert: false
+  di2_function: none      # G3: J16 G3±
+  di2_invert: false
+  di3_function: none      # G4: J16 G4±
+  di3_invert: false
+  k4_function: alarm1     # Ç1: J7 röle K4 (limits.alarm1_pin)
+  k4_invert: false
+  k5_function: alarm2     # Ç2: J8 röle K5 (limits.alarm2_pin)
+  k5_invert: false
+  k6_function: none       # Ç3: J9 röle K6 (GPIO13)
+  k6_invert: false
+  do1_function: none      # Ç4: J15 kuru kontak
+  do1_invert: false
+  do2_function: none      # Ç5
+  do2_invert: false
+  do3_function: none      # Ç6
+  do3_invert: false
+  do4_function: none      # Ç7
+  do4_invert: false
+
+valves:
+  profile: gmv_blain_bucher  # ev40 | gmv_blain_bucher | custom
+  k1_mode: up_valve          # up_valve | a3_safety | disabled
+
+sensors_ext:
+  j13_mode: none             # none | flow_4_20ma | pressure2_4_20ma | temp_4_20ma
+  j13_max_value: 200.0
+  j18_mode: encoder          # encoder | flow_pulse | quadrature_flow
+  flow_pulses_per_liter: 100.0
+  pwm_enabled: false
+  pwm_freq_hz: 180
+  can_enabled: false
+  can_bitrate: 250000

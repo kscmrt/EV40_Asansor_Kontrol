@@ -1,0 +1,34 @@
+[Unit]
+Description=ev40-controller (hydraulic elevator controller)
+# Start as soon as the local filesystems are up -- NOT after
+# network-online.target: the controller must run (valves, pump) even when
+# wifi is off or slow; the web API binds to 0.0.0.0 and becomes reachable
+# whenever the network comes up.
+After=local-fs.target
+# Never give up restarting (default: stop after 5 failures in 10 s).
+StartLimitIntervalSec=0
+
+[Service]
+# main.py sends READY=1 when the main loop starts and WATCHDOG=1 every loop
+# turn (src/ev40ctl/sd_notify.py). If the loop hangs for WatchdogSec,
+# systemd kills and restarts the service; the process' own shutdown path
+# switches the valve outputs off first (and the GPIO pins are released to
+# inputs with pull-downs = relays off).
+Type=notify
+NotifyAccess=main
+WatchdogSec=10
+# Start-up (drive probing, sensors) may be slow; the watchdog only runs after READY=1.
+TimeoutStartSec=300
+TimeoutStopSec=10
+User=pi
+WorkingDirectory=/home/pi/controller
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /home/pi/controller/src/ev40ctl/main.py
+Restart=always
+RestartSec=2
+# journalctl -u ev40-controller -f to follow logs
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

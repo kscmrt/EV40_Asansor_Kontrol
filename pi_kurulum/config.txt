@@ -1,0 +1,34 @@
+# EV40 kartı (Y8) için Raspberry Pi Zero 2 W açılış ayarları.
+# SD kartın "bootfs" bölümündeki config.txt dosyasının yerine konur
+# (Pi'de: /boot/firmware/config.txt). Eski dosyanın yedeği: sd_boot_yedek/config.txt
+
+dtparam=audio=on
+camera_auto_detect=1
+display_auto_detect=1
+auto_initramfs=1
+dtoverlay=vc4-kms-v3d
+max_framebuffers=2
+disable_fw_kms_setup=1
+disable_overscan=1
+arm_boost=1
+
+[all]
+
+# ev40: basınç ADC (SPI) + yağ sıcaklığı DS18B20 (1-Wire, GPIO4, kartta J14)
+dtparam=spi=on
+# GPIO7 = enkoder girişi (J18). spi0-1cs olmadan SPI sürücüsü GPIO7'yi CE1 çıkışı yapar.
+dtoverlay=spi0-1cs
+dtoverlay=w1-gpio,gpiopin=4
+
+# ev40: I2C-1 (GPIO2/3): TCA9555 0x20, ADS1115 0x48, MCP4725 0x60, saat 0x68
+dtparam=i2c_arm=on
+
+# ev40: pilli saat. Y8 kart: PCF8523. (Y7 ve öncesi kart: i2c-rtc,ds3231)
+dtoverlay=i2c-rtc,pcf8523
+
+# ev40: RS-485 (Modbus, sürücü) için tam UART /dev/ttyAMA0.
+# Bluetooth kullanılmıyor (arayüz Wi-Fi üzerinden).
+enable_uart=1
+dtoverlay=disable-bt
+# Donanım watchdog (systemd RuntimeWatchdogSec ile beslenir; deploy/setup-pi.sh)
+dtparam=watchdog=on

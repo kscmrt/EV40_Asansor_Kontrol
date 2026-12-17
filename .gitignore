@@ -1,0 +1,12 @@
+ARSIV/
+.venv/
+controller/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+controller/.pytest_cache/
+controller/.claude-flow/
+controller/hardware/ev40_kart/pcb/out/
+controller/hardware/ev40_kart/pcb/arsiv/
+controller/data/*.log
+controller/data/*.log.*

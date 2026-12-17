@@ -1,0 +1,20 @@
+[Unit]
+Description=ev40 WiFi jumper watcher (forces ev40m hotspot while the physical jumper is in)
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=simple
+# Runs as root (unlike ev40-controller.service, which runs as the
+# unprivileged lift user) because changing NetworkManager connections via
+# nmcli needs it -- this is a separate, small, single-purpose service on
+# purpose, not folded into ev40-controller.
+User=root
+ExecStart=/usr/bin/python3 /home/lift/controller/deploy/wifi_jumper_watch.py
+Restart=on-failure
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,3 @@
+# This code runs on the Raspberry Pi (Linux): keep LF line endings even when
+# checked out on Windows, otherwise deployed shell scripts/units break.
+* text=auto eol=lf

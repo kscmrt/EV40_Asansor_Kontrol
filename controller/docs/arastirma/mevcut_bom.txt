@@ -1,0 +1,57 @@
+1 | Raspberry Pi 2x20 dişi başlık | PinSocket_2x20_P2.54mm | J1
+1 | 2 pin takmalı klemens (24 VDC) | 2EDG 5.08mm 2P | J10
+1 | Sigorta T 2 A (5x20 yuva) | Fuseholder_5x20 | F1
+1 | SS54 (ters kutup koruma) | D_SMC | D1
+1 | SMBJ28A (LM2596HV ile SMBJ33A) | D_SMB | D2
+1 | 470 µF 50 V elektrolitik | CP_Radial_D10 | C1
+1 | 1 µF 50 V X7R | C_1206 | C2
+1 | LM2596S-5.0 (veya LM2596HVS-5.0) | TO-263-5 | U1
+1 | 33 µH ≥3 A güç bobini | L_12x12 | L1
+1 | SS54 (serbest geçiş) | D_SMC | D3
+1 | 220 µF 16 V low-ESR | CP_Radial_D8 | C3
+1 | 10 µF 16 V X7R | C_1206 | C4
+1 | 2.2 kΩ | R_0805 | R1
+1 | Yeşil LED (5 V var) | LED_0805 | LED1
+6 | 4.7 kΩ 0.5 W (tabloya bakın) | R_2010 | R_IN1A R_IN2A R_IN3A R_IN4A R_IN5A R_IN6A
+6 | 0 Ω köprü (230 V AC: 47 kΩ) | R_2010 | R_IN1B R_IN2B R_IN3B R_IN4B R_IN5B R_IN6B
+6 | Sarı LED (giriş var) | LED_0805 | LED_IN1 LED_IN2 LED_IN3 LED_IN4 LED_IN5 LED_IN6
+6 | PC817 | DIP-4 / SOP-4 | U_IN1 U_IN2 U_IN3 U_IN4 U_IN5 U_IN6
+6 | 1N4148 (ters gerilim/AC) | SOD-123 | D_IN1 D_IN2 D_IN3 D_IN4 D_IN5 D_IN6
+7 | 10 kΩ | R_0805 | R_PD1 R_PD2 R_PD3 R_PD4 R_PD5 R_PD6
+6 | 4.7 µF 10 V | C_0805 | C_IN1 C_IN2 C_IN3 C_IN4 C_IN5 C_IN6
+2 | 6 pin takmalı klemens (girişler) | 2EDG 5.08mm 6P | J2 J3
+6 | 10 kΩ (açılışta röle kapalı) | R_0805 | R_GD1 R_GD2 R_GD3 R_GD4 R_GD5 R_GD6
+6 | SRD-05VDC-SL-C | Relay_SRD | K1 K2 K3 K4 K5 K6
+9 | 1 kΩ | R_0805 | R_LK1 R_LK2 R_LK3 R_LK4 R_LK5 R_LK6
+6 | Kırmızı LED (röle çekti) | LED_0805 | LED_K1 LED_K2 LED_K3 LED_K4 LED_K5 LED_K6
+6 | S10K275 varistör (DNP, AC yük) | RV_Disc_D10 | RV1 RV2 RV3 RV4 RV5 RV6
+6 | 3 pin takmalı klemens (C/NO/NC) | 2EDG 5.08mm 3P | J4 J5 J6 J7 J8 J9
+1 | ULN2003A | SOIC-16 / DIP-16 | U2
+5 | 100 nF | C_0805 | C5 C6 C7 C9 C10
+2 | 470 Ω | R_0805 | R2 R3
+1 | Yeşil LED (OK) | LED_0805 | LED2
+1 | Kırmızı LED (HATA) | LED_0805 | LED3
+1 | Wi-Fi jumper (2 pin 2.54) | PinHeader_1x02 | JP1
+1 | MAX3485 (veya SP3485) | SOIC-8 | U3
+1 | 74LVC1G04 | SOT-23-5 | U4
+1 | 10 kΩ (TX boşta 1) | R_0805 | R6
+1 | 680 Ω (bias A) | R_0805 | R7
+1 | 680 Ω (bias B) | R_0805 | R8
+1 | 120 Ω 0.5 W (sonlandırma) | R_1206 | R9
+1 | Sonlandırma jumper | PinHeader_1x02 | JP2
+1 | SM712 | SOT-23 | D4
+1 | 3 pin takmalı klemens (RS-485 A/B/GND) | 2EDG 5.08mm 3P | J11
+1 | PTC 50 mA (sensör döngü beslemesi) | Fuse_1206 | F2
+2 | 150 Ω %0.1 25 ppm | R_1206 | R_SH1 R_SH2
+2 | SMAJ5.0A | D_SMA | D_P1 D_P2
+2 | 100 nF C0G/X7R | C_0805 | C_F1 C_F2
+3 | BAT54S | SOT-23 | D_CL1 D_CL2 D5
+2 | 3 pin takmalı klemens (+24 V / sinyal / GND) | 2EDG 5.08mm 3P | J12 J13
+1 | MCP3202 (veya MCP3002) | SOIC-8 / DIP-8 | U5
+1 | Ferrit boncuk 600 Ω | L_0805 | FB1
+1 | 10 µF | C_0805 | C8
+1 | 3 pin takmalı klemens (3V3 / DATA / GND) | 2EDG 5.08mm 3P | J14
+1 | 100 Ω | R_0805 | R10
+1 | 4.7 kΩ (1-Wire pull-up) | R_0805 | R11
+1 | DS3231SN | SOIC-16W | U6
+1 | CR2032 pil yuvası | BatteryHolder_CR2032 | BT1

@@ -1,0 +1,2732 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ev40-controller</title>
+<style>
+  :root {
+    --bg: #f1f3f6;
+    --surface: #ffffff;
+    --surface-2: #f8f9fb;
+    --border: #e2e5ea;
+    --text: #1a2233;
+    --text-dim: #5b6472;
+    --text-faint: #8a93a3;
+    --accent: #2a5db0;
+    --accent-dim: #e8eefb;
+    --ok: #1d8a4a;
+    --ok-bg: #e7f6ed;
+    --warn: #b5790a;
+    --warn-bg: #fdf3df;
+    --err: #c62f3c;
+    --err-bg: #fbe9ea;
+    --radius: 12px;
+    --radius-sm: 8px;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Inter, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    background: linear-gradient(135deg, #1e3a5f, #27496d);
+    color: #fff;
+    padding: 1rem 1.2rem calc(1rem + env(safe-area-inset-top, 0px));
+    padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+    display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap;
+  }
+  header .title { font-size: 1.05rem; font-weight: 700; letter-spacing: .01em; }
+  header .subtitle { font-size: .72rem; opacity: .75; margin-top: .1rem; }
+  header .pill {
+    font-size: .72rem; padding: .3rem .65rem; border-radius: 999px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap;
+  }
+  header .pill.ok { background: rgba(60,200,120,.22); color: #c9f3da; }
+  header .pill.err { background: rgba(230,70,70,.25); color: #ffd9d9; }
+  .dot { width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; display: inline-block; }
+
+  .nav-wrap { position: sticky; top: 0; z-index: 10; }
+  nav {
+    display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  .nav-wrap::after {
+    content: ""; position: absolute; top: 0; right: 0; bottom: 1px; width: 2rem;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,.95));
+    pointer-events: none;
+  }
+  nav button {
+    background: none; border: none; padding: .85rem 1.05rem; font-size: .85rem; font-weight: 500;
+    cursor: pointer; color: var(--text-dim); border-bottom: 2.5px solid transparent; white-space: nowrap;
+    transition: color .15s, border-color .15s; min-height: 44px;
+  }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+  nav button:hover { color: var(--accent); }
+
+  main { max-width: 720px; margin: 0 auto; padding: 1rem 1rem; }
+  section { display: none; }
+  section.active { display: block; animation: fadein .15s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+
+  .card {
+    background: var(--surface); border-radius: var(--radius); padding: 1.1rem 1.1rem 1.3rem;
+    box-shadow: 0 1px 2px rgba(20,30,50,.04), 0 1px 10px rgba(20,30,50,.03);
+    margin-bottom: 1rem; border: 1px solid var(--border);
+  }
+  .card h2 { font-size: 1rem; margin: 0 0 .9rem; font-weight: 700; }
+  .card h2 .sub { font-weight: 400; color: var(--text-faint); font-size: .78rem; display: block; margin-top: .15rem; }
+
+  .field { margin-top: 1.1rem; }
+  .field:first-of-type { margin-top: 0; }
+  .field label { display: block; font-size: .83rem; font-weight: 600; color: var(--text); margin-bottom: .3rem; }
+  .field input, .field select {
+    width: 100%; padding: .55rem .65rem; font-size: .95rem; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+  .field input[readonly] { background: var(--surface-2); color: var(--text-dim); }
+  .field .unit { font-size: .78rem; color: var(--text-faint); font-weight: 400; }
+  .range-wrap { display: flex; align-items: center; gap: .6rem; margin-top: .45rem; }
+  .range-wrap[hidden] { display: none; }
+  .field .range-wrap input[type=range] { flex: 1; width: auto; padding: 0; border: none; box-shadow: none; accent-color: var(--accent); height: 1.4rem; background: transparent; }
+  .range-wrap .rb { font-size: .72rem; color: var(--text-faint); min-width: 2.5rem; font-variant-numeric: tabular-nums; }
+  .range-wrap .rb.max { text-align: right; }
+  .field input.out-of-range { border-color: var(--err); box-shadow: 0 0 0 3px rgba(200,40,40,.12); }
+  .range-warn { font-size: .74rem; color: var(--err); margin-top: .3rem; }
+  .range-warn:empty { display: none; }
+  .explain {
+    font-size: .76rem; color: var(--text-dim); margin-top: .4rem; line-height: 1.45;
+    background: var(--surface-2); border-radius: var(--radius-sm); padding: .55rem .65rem;
+    border-left: 3px solid var(--accent);
+  }
+  .explain b { color: var(--text); }
+  .explain .up::before { content: "▲ "; color: var(--ok); }
+  .explain .down::before { content: "▼ "; color: var(--err); }
+  .explain .line { margin-top: .25rem; }
+  .explain .line:first-child { margin-top: 0; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  @media (max-width: 480px) { .row2 { grid-template-columns: 1fr; } }
+
+  .btnbar { display: flex; gap: .6rem; margin-top: 1.2rem; flex-wrap: wrap; }
+  button.action {
+    padding: .6rem 1.15rem; font-size: .88rem; font-weight: 600; cursor: pointer;
+    background: var(--accent); color: #fff; border: none; border-radius: var(--radius-sm);
+    transition: filter .15s;
+  }
+  button.action:hover { filter: brightness(1.08); }
+  button.action:active { filter: brightness(.95); }
+  button.secondary { background: var(--surface-2); color: var(--text); border: 1.5px solid var(--border); }
+  button.danger { background: var(--err-bg); color: var(--err); border: 1.5px solid #f3c6ca; }
+
+  .msg { margin-top: .7rem; font-size: .82rem; font-weight: 600; min-height: 1.1em; }
+  .msg.ok { color: var(--ok); }
+  .msg.err { color: var(--err); }
+
+  table { width: 100%; border-collapse: collapse; margin-top: .3rem; font-size: .83rem; }
+  th { text-align: left; padding: .5rem .4rem; color: var(--text-faint); font-weight: 600; font-size: .74rem; text-transform: uppercase; letter-spacing: .03em; border-bottom: 1.5px solid var(--border); }
+  td { text-align: left; padding: .55rem .4rem; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+
+  /* --- status dashboard --- */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  @media (max-width: 480px) { .stat-grid { grid-template-columns: 1fr; } }
+  .stat-tile { background: var(--surface-2); border-radius: var(--radius-sm); padding: .9rem 1rem; }
+  .stat-tile .label { font-size: .75rem; color: var(--text-faint); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  .stat-tile .value { font-size: 1.9rem; font-weight: 700; margin-top: .2rem; line-height: 1; }
+  .stat-tile .value .unit { font-size: 1rem; font-weight: 500; color: var(--text-faint); margin-left: .2rem; }
+
+  .signal-row { display: flex; gap: .5rem; margin-top: .6rem; flex-wrap: wrap; }
+  .signal {
+    flex: 1; min-width: 80px; text-align: center; padding: .5rem .3rem; border-radius: var(--radius-sm);
+    font-size: .74rem; font-weight: 700; background: var(--surface-2); color: var(--text-faint);
+    border: 1.5px solid var(--border); transition: all .2s;
+  }
+  .signal.lit { background: var(--ok-bg); color: var(--ok); border-color: #b9e6c8; }
+
+  .counter-list { display: flex; flex-direction: column; gap: .4rem; margin-top: .6rem; }
+  .counter-item {
+    display: flex; justify-content: space-between; align-items: center; padding: .5rem .7rem;
+    border-radius: var(--radius-sm); font-size: .82rem; background: var(--surface-2);
+  }
+  .counter-item.nonzero { background: var(--warn-bg); color: var(--warn); font-weight: 700; }
+  .counter-item .n { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .counter-item.nonzero .n { color: var(--warn); }
+  .all-clear { font-size: .82rem; color: var(--ok); font-weight: 600; padding: .5rem 0; }
+
+  .badge { display: inline-block; padding: .2rem .55rem; border-radius: 999px; font-size: .72rem; font-weight: 700; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); }
+  .badge.off { background: var(--surface-2); color: var(--text-faint); }
+
+  .suggestion-box {
+    background: var(--accent-dim); border: 1.5px solid #c9dbf5; border-radius: var(--radius-sm);
+    padding: .8rem .9rem; margin-top: .8rem; font-size: .84rem;
+  }
+  .suggestion-box .title { font-weight: 700; margin-bottom: .3rem; }
+
+  .empty-hint { font-size: .83rem; color: var(--text-faint); padding: 1rem 0; text-align: center; }
+  .scroll-x { overflow-x: auto; }
+  .chart-block { margin-top: .9rem; }
+  .chart-block:first-of-type { margin-top: .2rem; }
+  .chart-title { font-size: .75rem; color: var(--text-faint); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; margin-bottom: .3rem; }
+  .chart { width: 100%; height: 170px; display: block; background: var(--surface-2); border-radius: var(--radius-sm); }
+  .chart-bar { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin-bottom: .4rem; }
+  .chart-bar select { flex: 1; min-width: 12rem; }
+  .chart-note { font-size: .78rem; color: var(--text-faint); margin-top: .5rem; }
+
+  .log-box {
+    background: #1b2130; color: #d7dde8; border-radius: var(--radius-sm);
+    padding: .7rem .8rem; font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: .72rem; line-height: 1.55; max-height: 60vh; overflow-y: auto;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .log-line.lvl-ERROR { color: #ff9b9b; }
+  .log-line.lvl-WARNING { color: #ffd58a; }
+  .log-line.lvl-INFO { color: #9fd6ff; }
+  .log-line.lvl-DEBUG { color: #8a93a3; }
+  .log-controls { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .7rem; flex-wrap: wrap; }
+  .log-controls label { display: flex; align-items: center; gap: .4rem; font-size: .8rem; color: var(--text-dim); font-weight: 500; }
+  /* --- two-level navigation: simple pages + expert pages --- */
+  nav#nav-expert { background: #eef1f6; border-bottom: 1px solid var(--border); }
+  nav#nav-expert[hidden] { display: none; }
+  nav#nav-expert button { font-size: .8rem; padding: .7rem .9rem; min-height: 40px; }
+  nav button.expert-toggle { margin-left: auto; color: var(--text-faint); font-size: .8rem; }
+  nav button.expert-toggle.on { color: var(--accent); font-weight: 700; }
+  .backbar { display: none; margin-bottom: .8rem; }
+  .backbar.show { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap;
+    background: var(--accent-dim); border: 1px solid #c9dbf5; border-radius: var(--radius-sm);
+    padding: .5rem .8rem; font-size: .82rem; }
+  /* --- home --- */
+  .hero { display: flex; align-items: center; gap: 1rem; }
+  .hero .icon { width: 3.6rem; height: 3.6rem; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 1.8rem; background: var(--surface-2); color: var(--text-faint); flex: none; }
+  .hero .icon.up { background: var(--ok-bg); color: var(--ok); }
+  .hero .icon.down { background: var(--accent-dim); color: var(--accent); }
+  .hero .icon.insp { background: var(--warn-bg); color: var(--warn); }
+  .hero .state { font-size: 1.45rem; font-weight: 800; line-height: 1.15; }
+  .hero .detail { font-size: .85rem; color: var(--text-dim); margin-top: .2rem; }
+  .health { border-radius: var(--radius-sm); padding: .8rem .9rem; font-size: .88rem; }
+  .health.ok { background: var(--ok-bg); color: var(--ok); font-weight: 700; }
+  .health.warn { background: var(--warn-bg); color: #7a5208; }
+  .health.err { background: var(--err-bg); color: var(--err); }
+  .health ul { margin: .4rem 0 0; padding-left: 1.2rem; }
+  .health li { margin-top: .2rem; }
+  .tile-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
+  @media (max-width: 600px) { .tile-grid { grid-template-columns: 1fr 1fr; } }
+  .tile { background: var(--surface-2); border-radius: var(--radius-sm); padding: .7rem .8rem; }
+  .tile .label { font-size: .7rem; color: var(--text-faint); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+  .tile .value { font-size: 1.5rem; font-weight: 700; margin-top: .15rem; font-variant-numeric: tabular-nums; }
+  .tile .value small { font-size: .8rem; color: var(--text-faint); font-weight: 500; margin-left: .15rem; }
+  .lamps { display: flex; gap: .45rem; flex-wrap: wrap; }
+  .lamp { flex: 1; min-width: 4.2rem; text-align: center; padding: .45rem .4rem; border-radius: var(--radius-sm);
+    background: var(--surface-2); border: 1.5px solid var(--border); font-size: .7rem; font-weight: 600; color: var(--text-faint); }
+  .lamp b { display: block; font-size: 1.15rem; }
+  .lamp.lit { background: var(--ok-bg); border-color: #b9e6c8; color: var(--ok); }
+  .quick { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-bottom: 1rem; }
+  @media (max-width: 480px) { .quick { grid-template-columns: 1fr; } }
+  .quick button { text-align: left; padding: .8rem .9rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+    background: var(--surface); cursor: pointer; font-size: .88rem; font-weight: 700; color: var(--text); }
+  .quick button span { display: block; font-weight: 400; font-size: .76rem; color: var(--text-dim); margin-top: .15rem; }
+  .quick button:hover { border-color: var(--accent); }
+  /* --- setup wizard --- */
+  .step-head { display: flex; align-items: center; gap: .7rem; margin-bottom: .6rem; }
+  .step-num { width: 2rem; height: 2rem; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; flex: none; }
+  .step-num.done { background: var(--ok); }
+  .step-num.done::after { content: "✓"; font-size: .7rem; margin-left: .1rem; }
+  .step-head h2 { margin: 0; flex: 1; }
+  .step-intro { font-size: .84rem; color: var(--text-dim); margin: 0 0 .8rem; line-height: 1.45; }
+  .linkbtn { background: none; border: none; color: var(--accent); cursor: pointer; font-size: .82rem; font-weight: 600; padding: .3rem 0; }
+  .row2 .field { margin-top: .6rem; }
+  /* --- I/O page --- */
+  .io-row { display: grid; grid-template-columns: 1rem 13rem 1fr auto; gap: .7rem; align-items: center;
+    padding: .65rem 0; border-bottom: 1px solid var(--border); }
+  .io-row:last-child { border-bottom: none; }
+  @media (max-width: 560px) { .io-row { grid-template-columns: 1rem 1fr; } .io-row .io-fn, .io-row .io-opts { grid-column: 1 / -1; } }
+  .io-dot { width: .85rem; height: .85rem; border-radius: 50%; background: var(--border); }
+  .io-dot.on { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-bg); }
+  .io-term { display: flex; align-items: center; gap: .6rem; }
+  .io-name { min-width: 2.6rem; text-align: center; font-size: 1rem; font-weight: 800; padding: .3rem .4rem;
+    border-radius: var(--radius-sm); background: var(--accent-dim); color: var(--accent); }
+  .io-name.out { background: #f1ecfa; color: #6a3fa0; }
+  .io-where { font-size: .78rem; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .io-where span { display: block; font-size: .7rem; color: var(--text-faint); font-weight: 500; }
+  .io-fn select { width: 100%; padding: .45rem .5rem; font-size: .86rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--surface); }
+  .io-opts { display: flex; gap: .6rem; align-items: center; font-size: .78rem; color: var(--text-dim); white-space: nowrap; }
+  .io-opts label { display: flex; align-items: center; gap: .25rem; }
+  .io-opts button { padding: .35rem .7rem; font-size: .78rem; }
+  .io-note { font-size: .8rem; color: var(--text-faint); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="title">EV40 Controller</div>
+    <div class="subtitle">hidrolik asansör kontrol kartı</div>
+  </div>
+  <div class="pill ok" id="hdr-pill"><span class="dot"></span><span id="hdr-pill-text">bağlanıyor…</span></div>
+</header>
+<div class="nav-wrap"><nav id="nav"></nav><nav id="nav-expert" hidden></nav></div>
+<main id="main"></main>
+
+<script>
+// Two levels: everyday pages for everyone, and the full expert pages behind
+// the "Uzman ayarları" switch (remembered in this browser). Nothing was
+// removed -- every expert page is the earlier tab, unchanged.
+const TABS = [
+  { id: "home", label: "Ana Sayfa" },
+  { id: "wizard", label: "Kurulum Sihirbazı" },
+  { id: "rides", label: "Seferler" },
+  { id: "io", label: "Giriş / Çıkış" },
+  { id: "wifi", label: "Wi-Fi" },
+  { id: "system", label: "Sistem" },
+];
+const EXPERT_TABS = [
+  { id: "status", label: "Ayrıntılı Durum" },
+  { id: "drive", label: "Sürücü" },
+  { id: "motor", label: "Motor" },
+  { id: "installation", label: "Hidrolik" },
+  { id: "curve", label: "Hız Eğrisi" },
+  { id: "mode", label: "Çalışma Modu" },
+  { id: "encoder", label: "Kuyu" },
+  { id: "limits", label: "Limitler" },
+  { id: "loss", label: "Kompanzasyon" },
+  { id: "logs", label: "Loglar" },
+  { id: "advanced", label: "Gelişmiş" },
+];
+const EXPERT_IDS = new Set(EXPERT_TABS.map(t => t.id));
+const TAB_LABEL = Object.fromEntries([...TABS, ...EXPERT_TABS].map(t => [t.id, t.label]));
+
+const nav = document.getElementById('nav');
+const navExpert = document.getElementById('nav-expert');
+const main = document.getElementById('main');
+let CURRENT_TAB = 'home';
+let RETURN_TAB = null;     // simple page an expert page was opened from
+
+function expertOn() { return localStorage.getItem('ev40_expert') === '1'; }
+
+function setExpert(on) {
+  localStorage.setItem('ev40_expert', on ? '1' : '0');
+  navExpert.hidden = !on;
+  const t = document.getElementById('expert-toggle');
+  t.classList.toggle('on', on);
+  t.textContent = on ? '⚙ Uzman ayarları ▴' : '⚙ Uzman ayarları ▾';
+  const sb = document.getElementById('sys-expert-btn');
+  if (sb) sb.textContent = on ? 'Uzman ayarlarını gizle' : 'Uzman ayarlarını göster';
+  updateBackbar();
+}
+
+function updateBackbar() {
+  const bar = document.getElementById('backbar');
+  if (!bar) return;
+  const show = EXPERT_IDS.has(CURRENT_TAB) && !expertOn();
+  bar.classList.toggle('show', show);
+  if (show) {
+    const back = RETURN_TAB || 'home';
+    document.getElementById('backbar-text').textContent = 'Uzman sayfası: ' + TAB_LABEL[CURRENT_TAB];
+    const btn = document.getElementById('backbar-btn');
+    btn.textContent = '← ' + TAB_LABEL[back];
+    btn.onclick = () => showTab(back);
+  }
+}
+
+function showTab(id, from) {
+  if (from) RETURN_TAB = from; else if (!EXPERT_IDS.has(id)) RETURN_TAB = null;
+  CURRENT_TAB = id;
+  document.querySelectorAll('nav button[data-id]').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + id));
+  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  const activeBtn = document.querySelector(`nav button[data-id="${id}"]`);
+  if (activeBtn && activeBtn.offsetParent) activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  updateBackbar();
+  if (id === 'status' || id === 'home') refreshStatus();
+  if (id === 'rides') { loadRides(); loadTraces(); }
+  if (id === 'status') drawLiveCharts();
+  if (id === 'mode') loadModeTab();
+  if (id === 'logs') loadLogs();
+  if (id === 'encoder') loadShaft();
+  if (id === 'io') loadIo();
+  if (id === 'wizard') loadWizard();
+  if (id === 'wifi') loadWifi();
+}
+
+function addNavButton(container, t) {
+  const b = document.createElement('button');
+  b.textContent = t.label;
+  b.dataset.id = t.id;
+  b.onclick = () => showTab(t.id);
+  container.appendChild(b);
+}
+TABS.forEach(t => addNavButton(nav, t));
+EXPERT_TABS.forEach(t => addNavButton(navExpert, t));
+(() => {
+  const b = document.createElement('button');
+  b.id = 'expert-toggle';
+  b.className = 'expert-toggle';
+  b.onclick = () => setExpert(!expertOn());
+  nav.appendChild(b);
+})();
+
+
+/** A labeled input field with a persistent plain-language explanation under it.
+ * explain: { up: "artırırsan ne olur", down: "azaltırsan ne olur" } or a single string.
+ * min/max: CONFIRMED official EV40-F User Manual setting ranges (Speeds &
+ * Curves / Motor Parameters / Elevator Installation / Limits screenshots) --
+ * browser-level validation only (the input still accepts anything on blur,
+ * this just shows the native out-of-range hint), not a hard server-side
+ * clamp. Omitted entirely for fields with no confirmed official range. */
+function field(label, id, opts = {}) {
+  const { step = 'any', unit = '', explain = null, type = 'number', min = null, max = null } = opts;
+  const unitHtml = unit ? `<span class="unit"> (${unit})</span>` : '';
+  const minHtml = min !== null ? ` min="${min}"` : '';
+  const maxHtml = max !== null ? ` max="${max}"` : '';
+  let explainHtml = '';
+  if (explain) {
+    const lines = [];
+    if (explain.up) lines.push(`<div class="line up">${explain.up}</div>`);
+    if (explain.down) lines.push(`<div class="line down">${explain.down}</div>`);
+    if (explain.note) lines.push(`<div class="line">${explain.note}</div>`);
+    explainHtml = `<div class="explain">${lines.join('')}</div>`;
+  }
+  return `<div class="field">
+    <label for="${id}">${label}${unitHtml}</label>
+    <input id="${id}" type="${type}" step="${step}"${minHtml}${maxHtml}>
+    <div class="range-wrap" id="${id}__range" hidden>
+      <span class="rb min"></span><input type="range" aria-label="${label}"><span class="rb max"></span>
+    </div>
+    <div class="range-warn" id="${id}__warn"></div>
+    ${explainHtml}
+  </div>`;
+}
+
+main.innerHTML = `
+  <div class="backbar" id="backbar"><span id="backbar-text"></span><button class="action secondary" id="backbar-btn"></button></div>
+
+  <section id="tab-home" class="active">
+    <div class="card">
+      <div class="hero">
+        <div class="icon" id="home-icon">■</div>
+        <div>
+          <div class="state" id="home-state">Bağlanıyor…</div>
+          <div class="detail" id="home-detail"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Sistem Sağlığı</h2>
+      <div class="health ok" id="home-health">Kontrol ediliyor…</div>
+      <div class="btnbar" id="home-health-actions" style="display:none;">
+        <button class="action secondary" onclick="clearCounters()">Uyarıları Temizle</button>
+        <button class="linkbtn" onclick="showTab('logs', 'home')">Olay kaydını aç →</button>
+      </div>
+      <div class="msg" id="msg-counters-home"></div>
+    </div>
+
+    <div class="card">
+      <h2>Ölçümler</h2>
+      <div class="tile-grid">
+        <div class="tile"><div class="label">Basınç</div><div class="value" id="home-pressure">—</div></div>
+        <div class="tile"><div class="label">Yağ</div><div class="value" id="home-temp">—</div></div>
+        <div class="tile"><div class="label">Motor</div><div class="value" id="home-hz">—</div></div>
+        <div class="tile"><div class="label">Akım</div><div class="value" id="home-amp">—</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Kumanda Sinyalleri
+        <span class="sub">Asansör kartından gelen komutlar. Yanan harf: sinyal var.</span>
+      </h2>
+      <div class="lamps" id="home-lamps"></div>
+    </div>
+
+    <div class="quick">
+      <button onclick="showTab('wizard')">Kurulum Sihirbazı<span>Sürücü, motor, hidrolik ve hızlar: adım adım</span></button>
+      <button onclick="showTab('rides')">Seferler<span>Son seferlerin grafiği ve süreleri</span></button>
+      <button onclick="showTab('io')">Giriş / Çıkış<span>Yedek kontak ve rölelerin işlevi</span></button>
+      <button onclick="showTab('status', 'home')">Ayrıntılı Durum<span>Canlı grafik ve hata sayaçları</span></button>
+    </div>
+  </section>
+
+  <section id="tab-wizard">
+    <div class="card">
+      <h2>Kurulum Sihirbazı
+        <span class="sub">Asansörü çalıştırmak için gereken temel ayarlar. Her adımda yalnız gerekli alanlar var; ayrıntılar için adımdaki "Tüm … ayarları" bağlantısını kullanın.</span>
+      </h2>
+      <div class="explain"><div class="line">Kaydetmek kabini hareket ettirmez. Kontrolcüyü yeniden başlatmanız istenirse bunu <b>kabin dururken</b> yapın.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="step-head"><div class="step-num" id="wz-n1">1</div><h2>Sürücü</h2></div>
+      <p class="step-intro">Bağlı invertörün markası ve modeli. Seçim, sürücü panelinde yapılacak ayarların listesini de getirir.</p>
+      <div class="explain" id="wz-drive"></div>
+      <div class="btnbar"><button class="action" onclick="showTab('drive', 'wizard')">Sürücü seç / değiştir →</button></div>
+    </div>
+
+    <div class="card">
+      <div class="step-head"><div class="step-num" id="wz-n2">2</div><h2>Motor etiketi</h2></div>
+      <p class="step-intro">Motorun üzerindeki etiketten (plaka) okuyup girin.</p>
+      <div class="row2">
+        ${field('Gerilim', 'wz_motor_voltage', { unit: 'V', step: '1' })}
+        ${field('Akım', 'wz_motor_current_a', { unit: 'A', step: '0.01' })}
+        ${field('Güç', 'wz_motor_power_kw', { unit: 'kW', step: '0.1' })}
+        ${field('Devir', 'wz_motor_rpm', { unit: 'dev/dk', step: '1' })}
+        ${field('Frekans', 'wz_motor_frequency', { unit: 'Hz', step: '1' })}
+      </div>
+      <div class="btnbar">
+        <button class="action" onclick="saveWizard('motor')">Kaydet</button>
+        <button class="linkbtn" onclick="showTab('motor', 'wizard')">Tüm motor ayarları →</button>
+      </div>
+      <div class="msg" id="msg-wz-motor"></div>
+    </div>
+
+    <div class="card">
+      <div class="step-head"><div class="step-num" id="wz-n3">3</div><h2>Hidrolik</h2></div>
+      <p class="step-intro">Pompa debisinden kabin hızını hesaplamak için. Silindir ve pompa etiketinden alın.</p>
+      <div class="row2">
+        ${field('Silindir (ram) çapı', 'wz_inst_ram_diameter_mm', { unit: 'mm', step: '0.1' })}
+        ${field('Silindir sayısı', 'wz_inst_number_of_rams', { unit: 'adet', step: '1' })}
+        ${field('Askı oranı', 'wz_inst_suspension_ratio', { unit: '1 veya 2', step: '1' })}
+        ${field('Pompa debisi (50 Hz)', 'wz_inst_rated_flow_lpm', { unit: 'l/dk', step: '0.1' })}
+      </div>
+      <div class="btnbar">
+        <button class="action" onclick="saveWizard('installation')">Kaydet</button>
+        <button class="linkbtn" onclick="showTab('installation', 'wizard')">Kalibrasyon ve tüm hidrolik ayarları →</button>
+      </div>
+      <div class="msg" id="msg-wz-installation"></div>
+    </div>
+
+    <div class="card">
+      <div class="step-head"><div class="step-num" id="wz-n4">4</div><h2>Hızlar</h2></div>
+      <p class="step-intro">Seyir hızı ve kalkış/duruş yumuşaklığı. Emin değilseniz kayıtlı değerleri değiştirmeyin.</p>
+      <div class="row2">
+        ${field('Seyir hızı', 'wz_curve_nominal_speed_ms', { unit: 'm/s', step: '0.01' })}
+        ${field('Kat hizalama hızı', 'wz_curve_levelling_speed_ms', { unit: 'm/s', step: '0.01' })}
+        ${field('Kalkış (hızlanma) süresi', 'wz_curve_acc_time_s', { unit: 's', step: '0.1' })}
+        ${field('Duruş (yavaşlama) süresi', 'wz_curve_dec_time_s', { unit: 's', step: '0.1' })}
+      </div>
+      <div class="explain"><div class="line"><b>Süre uzarsa</b> kalkış/duruş yumuşar ama sefer uzar. <b>Kısalırsa</b> sefer kısalır ama sarsıntı artar.</div></div>
+      <div class="btnbar">
+        <button class="action" onclick="saveWizard('curve')">Kaydet</button>
+        <button class="linkbtn" onclick="showTab('curve', 'wizard')">Tüm hız eğrisi ayarları →</button>
+      </div>
+      <div class="msg" id="msg-wz-curve"></div>
+    </div>
+
+    <div class="card">
+      <div class="step-head"><div class="step-num" id="wz-n5">5</div><h2>Deneme</h2></div>
+      <p class="step-intro">Kabin boşken kontrol edin:</p>
+      <ol style="font-size:.86rem; line-height:1.6; margin:0; padding-left:1.2rem;">
+        <li><b>Ana Sayfa</b> → Kumanda sinyalleri: asansör kartından çağrı verince doğru harfler (A, B, C, D) yanmalı.</li>
+        <li>Bir yukarı ve bir aşağı sefer yapın. Kabin yumuşak kalkıp katta düzgün durmalı.</li>
+        <li><b>Seferler</b> sayfasında sefer grafiğine bakın. Gerçek hız hesaplanandan farklıysa Hidrolik → kalibrasyon faktörünü düzeltin.</li>
+        <li><b>Ana Sayfa</b> → Sistem sağlığı "Her şey yolunda" göstermeli.</li>
+      </ol>
+      <div class="btnbar">
+        <button class="action secondary" onclick="showTab('home')">Ana Sayfa</button>
+        <button class="action secondary" onclick="showTab('rides')">Seferler</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-io">
+    <div class="card">
+      <h2>Valf Bloğu ve Vana Röleleri (K1–K3)
+        <span class="sub">Kullandığınız hidrolik valf bloğuna göre <b>K1 (J4)</b> rölesinin çalışma şeklini seçin.</span>
+      </h2>
+      <div class="row2">
+        <div class="field">
+          <label for="valve_profile">Valf Profili</label>
+          <select id="valve_profile" onchange="onValveProfileChange()">
+            <option value="gmv_blain_bucher">GMV / Blain / Bucher — Yukarı Valf Aktif</option>
+            <option value="ev40">EV40 — Yukarı Valf Yok</option>
+            <option value="custom">Özel</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="valve_k1_mode">K1 (J4) Rölesi İşlevi</label>
+          <select id="valve_k1_mode" onchange="document.getElementById('valve_profile').value='custom'">
+            <option value="up_valve">Yukarı Valf (yalnız yukarı yönde)</option>
+            <option value="a3_safety">A3 / Emniyet Valfi (yukarı + aşağı yönde)</option>
+            <option value="disabled">Kapalı / Kullanılmıyor</option>
+          </select>
+        </div>
+      </div>
+      <div class="explain" style="margin-top:.3rem;">
+        <div class="line"><b>K2 (J5):</b> Aşağı Hızlı &nbsp;|&nbsp; <b>K3 (J6):</b> Aşağı Yavaş (sabit). Ayrı bir A3 bobini varsa aşağıdaki <b>Ç1–Ç3 (K4–K6)</b> çıkışlarından birine <i>A3 / Emniyet valfi</i> atayabilirsiniz.</div>
+        <div class="line"><b>Y17 Klemensleri:</b> Bobin besleme <b>J20 (+/L, −/N; F5 5A)</b> · Yukarı giriş <b>J2 (A/B)</b> · Aşağı giriş <b>J3 (C/D)</b> · Rev/Yedek <b>J21 (I/G1)</b>.</div>
+      </div>
+      <div class="btnbar">
+        <button class="action" onclick="saveValves()">Valf Ayarını Kaydet</button>
+      </div>
+      <div class="msg" id="msg-valves"></div>
+    </div>
+
+    <div class="card">
+      <h2>Sensör &amp; Genişleme Ayarları (J13 · J18 · J22 PWM · J23 CAN)
+        <span class="sub">Debimetre, 2. basınç sensörü, oransal PWM valf ve CAN-Bus hazırlığı</span>
+      </h2>
+      <div class="row2">
+        <div class="field">
+          <label for="sx_j13_mode">J13 (Yedek 4–20 mA) İşlevi</label>
+          <select id="sx_j13_mode">
+            <option value="none">Kullanılmıyor</option>
+            <option value="flow_4_20ma">4–20 mA Debimetre (L/dk)</option>
+            <option value="pressure2_4_20ma">2. Basınç Sensörü (bar)</option>
+            <option value="temp_4_20ma">4–20 mA Yağ Sıcaklığı (°C)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sx_j13_max">J13 Üst Ölçek (20 mA karşılığı)</label>
+          <input id="sx_j13_max" type="number" step="1" value="200">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="sx_j18_mode">J18 (A/B Hızlı Pulse) İşlevi</label>
+          <select id="sx_j18_mode">
+            <option value="encoder">Kuyu Enkoderi</option>
+            <option value="flow_pulse">Pulse Debimetre (Tek Kanal A)</option>
+            <option value="quadrature_flow">Çift Kanallı A/B Debimetre (Kracht/VSE)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sx_ppl">Debimetre Kalibrasyonu (Pals / Litre)</label>
+          <input id="sx_ppl" type="number" step="1" value="100">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="sx_pwm_freq">J22 Oransal PWM Frekansı (Hz, 50–1500)</label>
+          <input id="sx_pwm_freq" type="number" min="50" max="1500" step="10" value="180">
+          <label style="margin-top:.4rem; display:flex; align-items:center; gap:.4rem;">
+            <input id="sx_pwm_en" type="checkbox" style="width:auto;"> J22 PWM Çıkışları Aktif (24 V, 2.5 A)
+          </label>
+        </div>
+        <div class="field">
+          <label for="sx_can_br">J23 CAN-Bus (CANopen Lift) Hızı</label>
+          <select id="sx_can_br">
+            <option value="125000">125 kbps</option>
+            <option value="250000">250 kbps (CiA 417 Standart)</option>
+            <option value="500000">500 kbps</option>
+          </select>
+          <label style="margin-top:.4rem; display:flex; align-items:center; gap:.4rem;">
+            <input id="sx_can_en" type="checkbox" style="width:auto;"> J23 CAN-Bus Aktif
+          </label>
+        </div>
+      </div>
+      <div class="btnbar">
+        <button class="action" onclick="saveSensorsExt()">Sensör &amp; Genişleme Kaydet</button>
+      </div>
+      <div class="msg" id="msg-sensors-ext"></div>
+    </div>
+
+    <div class="card">
+      <h2>Giriş / Çıkış
+        <span class="sub">Kartta <b>G1–G4</b> yazan girişlere ve <b>Ç1–Ç7</b> yazan çıkışlara bir işlev verin. Vana röleleri ve kumanda girişleri (A, B, C, D, I) sabittir, burada yoktur.</span>
+      </h2>
+      <div class="explain" style="margin-bottom:.4rem;">
+        <div class="line"><b>Girişler:</b> kontak kapanınca (gerilim gelince) işlev çalışır. "NC" işaretliyse kontak <b>açılınca</b> çalışır (termostat, termik gibi normalde kapalı kontaklar için).</div>
+        <div class="line"><b>Çıkışlar:</b> işlev doğruyken kontak kapanır. "Ters" işaretliyse o sırada kontak <b>açık</b> olur.</div>
+        <div class="line">Yeşil nokta: giriş aktif / çıkış kontağı kapalı.</div>
+      </div>
+      <h3 style="font-size:.9rem; margin:1rem 0 .2rem;">Girişler</h3>
+      <div id="io-inputs"></div>
+      <h3 style="font-size:.9rem; margin:1.2rem 0 .2rem;">Çıkışlar</h3>
+      <div id="io-outputs"></div>
+      <div class="btnbar">
+        <button class="action" onclick="saveIo()">Kaydet</button>
+      </div>
+      <div class="msg" id="msg-io"></div>
+      <div class="explain" style="margin-top:.8rem;">
+        <div class="line"><b>Pompa durdurma</b> girişi aktifken sürücü çalışmaz, çalışıyorsa hemen durur. Giriş normale dönünce pompa bir sonraki komutta yeniden çalışır. Aşağı yönü (vanalar) etkilemez.</div>
+        <div class="line"><b>Test</b> düğmesi çıkış kontağını 2 saniye kapatır; yalnız kabin dururken çalışır.</div>
+        <div class="line"><b>G1</b> kumanda girişleriyle aynı tiptir: 24–230 V AC/DC. <b>G2–G4</b> 24 V DC'dir; kuru kontağı aynı klemensteki +24V ucundan besleyin.</div>
+        <div class="line"><b>Ç1–Ç3</b> röledir (C / NO / NC). <b>Ç4–Ç7</b> kuru kontaktır: en çok 60 V, 0,5 A. Şebeke gerilimi bağlamayın.</div>
+        <div class="line">G2–G4 ve Ç4–Ç7 yalnız yeni kartta vardır. Sürücü "klemens" ile bağlıysa Ç4 (çalıştırma), Ç7 (arıza reset) ve G2 (arıza kontağı) sürücüye ayrılır.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-status">
+    <div class="card">
+      <h2>Anlık Durum</h2>
+      <div class="stat-grid">
+        <div class="stat-tile">
+          <div class="label">Basınç</div>
+          <div class="value" id="st_pressure">—<span class="unit">bar</span></div>
+        </div>
+        <div class="stat-tile">
+          <div class="label">Yağ Sıcaklığı</div>
+          <div class="value" id="st_temperature">—<span class="unit">°C</span></div>
+        </div>
+        <div class="stat-tile">
+          <div class="label">Referans Frekansı</div>
+          <div class="value" id="st_reffreq">—<span class="unit">Hz</span></div>
+        </div>
+        <div class="stat-tile">
+          <div class="label">Çıkış Frekansı</div>
+          <div class="value" id="st_outfreq">—<span class="unit">Hz</span></div>
+        </div>
+        <div class="stat-tile">
+          <div class="label">Motor Akımı</div>
+          <div class="value" id="st_current">—<span class="unit">A</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Manuel Sürüş (Bas-Bırak)
+        <span class="sub">Butonu basılı tuttuğunuz sürece hareket eder, bırakınca veya bağlantı kopunca 0.7 sn içinde durur.</span>
+      </h2>
+      <div class="field" style="max-width:220px;">
+        <label for="jog_hz">Yukarı Hız (Hz, 5–25)</label>
+        <input id="jog_hz" type="number" min="5" max="25" step="1" value="15">
+      </div>
+      <div class="btnbar" style="display:flex; gap:.75rem; flex-wrap:wrap;">
+        <button type="button" class="action" id="btn-jog-up" style="flex:1; min-width:160px; min-height:54px; font-size:1rem; touch-action:none; user-select:none; -webkit-user-select:none;">▲ YUKARI (Basılı Tut)</button>
+        <button type="button" class="action secondary" id="btn-jog-down" style="flex:1; min-width:160px; min-height:54px; font-size:1rem; touch-action:none; user-select:none; -webkit-user-select:none;">▼ AŞAĞI (Basılı Tut)</button>
+      </div>
+      <div class="msg" id="jog-status" style="margin-top:.5rem;">Hazır — pano sinyali yokken kullanılabilir.</div>
+    </div>
+
+    <div class="card">
+      <h2>Canlı Grafik
+        <span class="sub">Son 2 dakika, saniyede bir güncellenir. Çıkış frekansı ve akım sürücüden okunur.</span>
+      </h2>
+      <div class="chart-block">
+        <div class="chart-title">Frekans (Hz)</div>
+        <canvas class="chart" id="live-hz"></canvas>
+      </div>
+      <div class="chart-block">
+        <div class="chart-title">Basınç (bar)</div>
+        <canvas class="chart" id="live-pressure"></canvas>
+      </div>
+      <div class="chart-block">
+        <div class="chart-title">Motor akımı (A)</div>
+        <canvas class="chart" id="live-current"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Yön Sinyalleri
+        <span class="sub">Hangi giriş sinyali şu anda aktif — kablolama/kumanda kontrolü için</span>
+      </h2>
+      <div style="font-size:.78rem; font-weight:700; color:var(--text-dim); margin-top:.6rem;">Yukarı</div>
+      <div class="signal-row" id="sig-up"></div>
+      <div style="font-size:.78rem; font-weight:700; color:var(--text-dim); margin-top:.9rem;">Aşağı</div>
+      <div class="signal-row" id="sig-down"></div>
+    </div>
+
+    <div class="card">
+      <h2>Alarm &amp; Hata Sayaçları
+        <span class="sub">Sıfır değilse, o tür bir hata en az bir kez oluşmuş demektir</span>
+      </h2>
+      <div class="counter-list" id="counters-list"></div>
+      <div class="btnbar">
+        <button class="action secondary" onclick="clearCounters()">Sayaçları Sıfırla</button>
+        <a class="action secondary" href="/diagnostics.zip" download="ev40-teshis.zip" style="text-decoration:none; display:inline-block;">Teşhis Paketi İndir (.zip)</a>
+      </div>
+      <div class="msg" id="hydraulic-warnings" style="display:none; margin-top:.6rem; color:#b26a00; font-weight:600;"></div>
+      <div class="msg" id="msg-counters"></div>
+    </div>
+  </section>
+
+  <section id="tab-drive">
+    <div class="card">
+      <h2>Sürücü Seçimi
+        <span class="sub">Hangi marka ve model invertör bağlı</span>
+      </h2>
+      <div class="explain" id="drv-status" style="margin-bottom:1rem;"></div>
+      <div class="field">
+        <label for="drv_brand">Marka</label>
+        <select id="drv_brand" onchange="onDriveBrandChange()"></select>
+      </div>
+      <div class="field">
+        <label for="drv_model">Model</label>
+        <select id="drv_model" onchange="renderDriveGuide()"></select>
+      </div>
+      <div class="explain" id="drv-model-note"></div>
+      ${field('Modbus adresi', 'inv_slave_id', { step: '1', explain: {
+        note: 'Sürücü panelindeki Modbus adres ayarıyla aynı olmalı (parametresi aşağıdaki kurulum adımlarında). Yaskawa\'da 1F (hex) = 31.',
+      }})}
+      <div id="drv-abb-only">
+        ${field('Frekans ölçeği (%100 referans)', 'inv_frequency_scaling_hz', { unit: 'Hz', step: '0.1' })}
+        <div class="explain"><div class="line" id="drv-scale-note"></div></div>
+      </div>
+      <div class="btnbar">
+        <button class="action" onclick="saveDriveSelection()">Kaydet</button>
+        <button class="action secondary" onclick="restartController()">Kontrolcüyü Yeniden Başlat</button>
+      </div>
+      <div class="msg" id="msg-drive"></div>
+      <div class="explain" style="margin-top:.8rem;">
+        <div class="line">Kaydedilen seçim kontrolcü <b>yeniden başlatılınca</b> geçerli olur. Yeniden başlatma asansör dururken yapılabilir ve birkaç saniye sürer.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Kurulum Adımları <span class="sub" id="drv-guide-sub"></span></h2>
+      <div id="drv-guide"></div>
+    </div>
+  </section>
+
+  <section id="tab-motor">
+    <div class="card">
+      <h2>Motor Parametreleri
+        <span class="sub">Yaskawa sürücünün V/f ve koruma ayarlarını hesaplamak için kullanılan motor etiket (nameplate) değerleri</span>
+      </h2>
+
+      <div class="field">
+        <label for="motor_model">SB Motor modeli</label>
+        <select id="motor_model" onchange="applyMotorCatalogSelection()">
+          <option value="">— katalogdan seç (opsiyonel) —</option>
+        </select>
+      </div>
+      <div class="explain" style="margin-bottom:.8rem;">
+        <div class="line">SB "Motor Katalogu.pdf"dan okunan, sadece yağa daldırılmış 3 fazlı 2 kutuplu lift motorları (Minilift/SB150/SB200/SB250 serileri). Bir model seçmek aşağıdaki voltaj/frekans/güç/akım/kutup alanlarını katalogdaki değerlerle doldurur — yine de <b>Kaydet</b>'e basman gerekir, hiçbir şey otomatik kaydedilmez. Katalogda hiçbir güçte 380V/22A birebir eşleşmiyor (en yakını 11kW için 400V/27A) — motor plakasındaki gerçek değerleri görmeden bu alanı güvenme.</div>
+      </div>
+
+      ${field('Motor voltajı', 'motor_voltage', { unit: 'V', explain: {
+        up: 'Motor etiketindeki gerçek voltajdan <b>yüksek</b> girersen, sürücü motora olması gerekenden az gerilim uygular — tork düşer, motor zayıf çalışır.',
+        down: '<b>Düşük</b> girersen sürücü motora fazla gerilim uygulamaya çalışır — aşırı akım/ısınma riski.',
+        note: 'Doğru değer: motor etiketindeki (nameplate) voltaj, başka bir şey değil. İzin verilen aralık sürücünün gerilim sınıfına göre değişir (400 V sınıfı Yaskawa: 310-510 V).',
+      }})}
+      ${field('Motor frekansı', 'motor_frequency', { unit: 'Hz', explain: {
+        note: 'Motorun tasarım frekansı (genelde 50Hz). V/f eğrisinin referans noktasını belirler, yanlış girilirse tüm hız hesapları kayar.',
+      }})}
+      ${field('Motor gücü', 'motor_power_kw', { unit: 'kW', explain: {
+        note: 'Sürücünün güç/akım koruma eşiklerini buna göre ayarlaması için referans değer. Resmi aralık: 1-100kW.',
+      }})}
+      ${field('Motor akımı', 'motor_current_a', { unit: 'A', step: '0.01', explain: {
+        up: '<b>Yüksek</b> girersen sürücü gerçek bir aşırı akımı geç fark eder — motor koruması zayıflar.',
+        down: '<b>Düşük</b> girersen normal çalışmada bile gereksiz "aşırı yük" alarmı (nuisance trip) alırsın.',
+        note: 'Doğru değer: motor etiketindeki nominal akım. Üst sınır sürücünün anma akımına bağlıdır: ayarlar dosyasında sürücü akımı (rated_current_a) girilirse, sürücünün kabul ettiği %10-%200 aralığı uygulanır.',
+      }})}
+      ${field('Devir hızı', 'motor_rpm', { unit: 'RPM', explain: {
+        note: 'Motorun nominal devri — kayma telafisi (slip compensation) hesaplamasında kullanılır, yanlışsa yük altında hız sapması olur. Resmi aralık: 1000-3000rpm.',
+      }})}
+      ${field('Boşta akım', 'motor_noload_current_a', { unit: 'A', explain: {
+        note: 'Sürücünün oto-ayar (auto-tuning) hesaplarında kullanılan referans boşta akım değeri.',
+      }})}
+      ${field('Sargı direnci', 'motor_resistance_ohm', { unit: 'Ω', step: '0.01', explain: {
+        up: '<b>Yüksek</b> girersen sürücü düşük hızda gereğinden fazla voltaj takviyesi (boost) uygular — motor ısınabilir.',
+        down: '<b>Düşük</b> girersen düşük hızda tork yetersiz kalabilir, kalkışta zorlanma olur.',
+      }})}
+      ${field('Kutup sayısı', 'motor_pole_count', { unit: 'pole', step: '2', explain: {
+        note: 'Motor etiketinde yazmaz ama devir hızından anlaşılır: 2 kutup ≈ 2900 RPM, 4 kutup ≈ 1450 RPM, 6 kutup ≈ 950 RPM (50Hz\'de). <b>Yanlış girilirse sürücü V/f eğrisini tamamen yanlış hesaplar</b> — en kritik alan budur.',
+      }})}
+      <div class="btnbar">
+        <button class="action" onclick="saveSection('motor')">Kaydet</button>
+        <button class="action secondary" onclick="applyMotorToDrive()">Sürücüye Şimdi Yaz</button>
+      </div>
+      <div class="explain">
+        <div class="line">"Sürücüye Şimdi Yaz" önce yukarıdaki değerleri kaydeder, sonra Yaskawa sürücüsünün E1/E2 parametrelerine anında yazar — yeniden başlatmaya gerek yok.</div>
+      </div>
+      <div class="msg" id="msg-motor"></div>
+
+      <h3 style="font-size:.95rem; margin:1.4rem 0 .5rem;">Motor Tanıma (Auto-Tuning) hazırlığı</h3>
+      <div class="explain" style="margin-bottom:.8rem;">
+        <div class="line"><b>Bu, Auto-Tuning'i başlatmaz</b> — sadece sürücünün T1 (Auto-Tuning) menüsündeki voltaj/akım/frekans/kutup/devir alanlarını yukarıdaki değerlerle önceden doldurur, tuş takımından tek tek girme zahmetini azaltır. Güç (kW) değeri ve asıl başlatma adımı (RUN tuşu) kılavuza göre sürücünün kendi tuş takımından yapılmalı — motoru fiilen döndürebilecek bir adım olduğu için yazılımdan tetiklenmiyor.</div>
+      </div>
+      <div class="btnbar">
+        <button class="action secondary" onclick="prepAutotune()">T1 Alanlarını Sürücüye Yaz</button>
+      </div>
+      <div class="explain">
+        <div class="line">Yazdıktan sonra sürücüde: Auto-Tuning menüsüne gir → T1-01'i seç (hidrolik asansörde motor pompaya bağlı ve yağ içinde olduğundan Rotational yapılamaz: <b>2 = Stationary (hat-hat direnci)</b> veya sürücü destekliyorsa <b>Stationary 1</b> seç) → T1-02'ye (güç, kW) motor etiketinden elle gir → T1-03…T1-07'nin doğru geldiğini kontrol et → RUN'a bas → "End" görünene ve motor tamamen durana kadar dokunma.</div>
+      </div>
+      <div class="msg" id="msg-autotune"></div>
+
+      <h3 style="font-size:.95rem; margin:1.4rem 0 .5rem;">SEIM Pompa modeli</h3>
+      <div class="field">
+        <label for="pump_model">Pompa modeli</label>
+        <select id="pump_model">
+          <option value="">— katalogdan seç (opsiyonel) —</option>
+        </select>
+      </div>
+      <div class="explain" style="margin-bottom:.8rem;">
+        <div class="line">SEIM "Pompa Katalogu.pdf"dan okunan PA/PAVE vidalı pompa modelleri — pompanın kendisi Modbus'a bağlı değil, motor miliyle mekanik olarak döndüğü için hiçbir register'a doğrudan yazılmaz. Ama bir model seçip kaydedersen, sistem artık <b>anlık ölçülen basınca göre hız komutunu otomatik düzeltiyor</b>: pompa basınç arttıkça biraz daha az yağ bastığı için (katalogdaki 10-80 bar eğrisinden, iç kaçak/slip), sürücüye gönderilen frekans buna göre hafifçe artırılıyor — aksi halde yüklü kabinde hız hesabı sistematik olarak düşük çıkardı. Basınç sensörü bağlı değilken (geçersiz okuma) düzeltme otomatik olarak devre dışı kalır (1.0, yani etkisiz).</div>
+      </div>
+      <div class="explain" id="pump-ref-info" style="margin-bottom:.8rem;"></div>
+      <div class="btnbar">
+        <button class="action secondary" onclick="savePumpModel()">Kaydet</button>
+      </div>
+      <div class="msg" id="msg-pumpmodel"></div>
+
+      <h3 style="font-size:.95rem; margin:1.4rem 0 .5rem;">Debiyi Kurulum sekmesine öner</h3>
+      ${field('Pompa mili devri', 'pump_calc_rpm', { unit: 'RPM', step: '1' })}
+      <div class="field">
+        <label for="pump_calc_cst">Yağ viskozitesi</label>
+        <select id="pump_calc_cst">
+          <option value="50" selected>50 cSt</option>
+          <option value="25">25 cSt</option>
+        </select>
+      </div>
+      <div class="explain" style="margin-bottom:.8rem;">
+        <div class="line">Pompa motor miliyle doğrudan döner, bu yüzden pompa RPM'i = motor RPM'i. Katalog sadece 2750 ve 3350 RPM'de ölçülmüş (10 bar'da); aradaki/dışındaki değerler <b>doğrusal enterpolasyon/ekstrapolasyon ile tahmin</b> ediliyor — gerçek bir üçüncü ölçüm değil. <b>2900 RPM varsayılan bir başlangıç değeri</b> — 2 kutuplu motor için tipik, ama motorun gerçek RPM'i hâlâ teyit edilmedi (bkz. yukarıdaki motor notu). Gerçek RPM'i öğrenince burayı güncelle.</div>
+      </div>
+      <div class="explain" id="pump-calc-result" style="margin-bottom:.8rem;"></div>
+      <div class="btnbar">
+        <button class="action secondary" onclick="suggestRatedFlow()">Kurulum → Pompa nominal debisi alanına yaz</button>
+      </div>
+      <div class="msg" id="msg-pumpcalc"></div>
+    </div>
+  </section>
+
+  <section id="tab-installation">
+    <div class="card">
+      <h2>Hidrolik Kurulum
+        <span class="sub">Pompa debisinden kabin hızına dönüşümü belirleyen fiziksel ölçüler</span>
+      </h2>
+      ${field('Ram çapı', 'inst_ram_diameter_mm', { unit: 'mm', step: '0.1', explain: {
+        up: '<b>Büyük</b> girersen, aynı yağ debisi için hesaplanan kabin hızı <b>düşer</b> (daha geniş pistonun dolması daha çok yağ ister).',
+        down: '<b>Küçük</b> girersen hesaplanan hız <b>artar</b> — gerçek hızdan daha yüksek görünür, yanlış kalibrasyon riski.',
+        note: 'Doğru değer: silindirin gerçek iç çapı. Resmi aralık: 20-300mm.',
+      }})}
+      ${field('Ram sayısı', 'inst_number_of_rams', { unit: 'adet', step: '1', explain: {
+        note: 'Kaç silindir paralel çalışıyor. Toplam yağ ihtiyacını (dolayısıyla hız hesabını) doğrudan etkiler. Resmi aralık: 1-10.',
+      }})}
+      ${field('Süspansiyon oranı', 'inst_suspension_ratio', { unit: '1 veya 2', step: '1', explain: {
+        note: '1:1 (direkt) ise kabin ram ile aynı hızda hareket eder. 2:1 (endirekt, makaralı) ise kabin, ramin <b>iki katı</b> hızda hareket eder — aynı kabin hızı için ram yarı hızda, pompa yarı debide çalışır. Buraya doğru oranı girmezsen hesaplanan hız gerçek hızın yarısı ya da iki katı çıkar. İzin verilen değer: 1 veya 2.',
+      }})}
+      ${field('Pompa nominal debisi', 'inst_rated_flow_lpm', { unit: 'l/dk, 50Hz\'de', step: '0.1', explain: {
+        up: '<b>Yüksek</b> girersen, aynı frekans komutu için hesaplanan hız <b>artar</b> (sistem "pompa daha çok yağ basıyor" sanır).',
+        down: '<b>Düşük</b> girersen hesaplanan hız <b>azalır</b>.',
+        note: 'Pompa etiketindeki 50Hz debi değeri. Resmi aralık: 10-1500 l/dk.',
+      }})}
+      ${field('Kalibrasyon faktörü', 'inst_conversion_factor', { step: '0.01', explain: {
+        up: 'Saha ölçümünde gerçek kabin hızı hesaplanandan <b>yavaşsa</b>, bu değeri <b>artır</b>.',
+        down: 'Gerçek hız hesaplanandan <b>hızlıysa</b>, bu değeri <b>azalt</b>.',
+        note: 'Bu, gerçek ölçümle ince ayar yapmak için var — fiziksel formülün üstüne çarpan olarak uygulanır.',
+      }})}
+      ${field('Kalibrasyon ofseti', 'inst_conversion_offset', { step: '0.1', explain: {
+        note: 'Kalibrasyon faktörüne ek olarak sabit bir düzeltme değeri. Genelde 0 bırakılır, sadece faktörle düzeltilemeyen sabit bir sapma varsa kullanılır.',
+      }})}
+      <div class="btnbar">
+        <button class="action" onclick="saveInstallation()">Kaydet</button>
+      </div>
+      <div class="msg" id="msg-installation"></div>
+    </div>
+  </section>
+
+  <section id="tab-curve">
+    <div class="card">
+      <h2>Hız Eğrisi
+        <span class="sub">Kabin hangi hızda, ne kadar sürede hızlanıp yavaşlayacak</span>
+      </h2>
+      ${field('Nominal (yüksek) hız', 'curve_nominal_speed_ms', { unit: 'm/s', step: '0.01', explain: {
+        up: '<b>Artırırsan</b> sefer süresi kısalır ama kalkış/duruş sarsıntısı ve durma mesafesi artar.',
+        down: '<b>Azaltırsan</b> daha yumuşak ama daha yavaş bir yolculuk olur.',
+        note: 'Resmi aralık: 0.05-1.2 m/s (Hız&Eğri ekranının kendi alanından; genel özet tablosu 1.00 m/s\'ye kadar diyor, gerçek giriş alanı 1.2\'ye izin veriyor).',
+      }})}
+      ${field('Levelling (kat hizalama) hızı', 'curve_levelling_speed_ms', { unit: 'm/s', step: '0.01', explain: {
+        up: '<b>Artırırsan</b> kat hizalaması hızlanır ama kabin kat seviyesini <b>aşma (overshoot)</b> riski artar.',
+        down: '<b>Azaltırsan</b> hizalama daha hassas olur ama katta durma süresi uzar.',
+        note: 'Resmi aralık: 0.01-0.15 m/s.',
+      }})}
+      ${field('Re-levelling hızı', 'curve_re_levelling_speed_ms', { unit: 'm/s', step: '0.01', explain: {
+        note: 'Kabin boştayken (kat sinyali olmadan) sadece "alçak" sinyali gelirse kullanılan ayrı hız — kat hizalamasını düzeltme amaçlı. Levelling hızıyla karıştırılmamalı, resmi kılavuzda ayrı bir parametre. Resmi aralık: 0.01-0.15 m/s.',
+      }})}
+      ${field('Ara (inceleme) hızı', 'curve_intermediate_speed_ms', { unit: 'm/s', step: '0.01', explain: {
+        note: 'Sadece inceleme/bakım modunda kullanılan sabit, düşük hız. Resmi aralık: 0.01-0.3 m/s.',
+      }})}
+      ${field('İvmelenme süresi', 'curve_acc_time_s', { unit: 's', step: '0.1', explain: {
+        up: '<b>Artırırsan</b> kalkış daha yumuşak olur ama nominal hıza ulaşmak daha uzun sürer.',
+        down: '<b>Azaltırsan</b> kalkış daha ani/sarsıntılı olur, yolcular için rahatsız edici olabilir.',
+        note: 'Resmi aralık: 0.2-10s.',
+      }})}
+      ${field('Yavaşlama süresi', 'curve_dec_time_s', { unit: 's', step: '0.1', explain: {
+        up: '<b>Artırırsan</b> duruş daha yumuşak olur ama durma mesafesi uzar.',
+        down: '<b>Azaltırsan</b> ani durma olur — aşırı yavaşlama/sarsıntı ve kat aşma riski artar.',
+        note: 'Resmi aralık: 0.2-10s.',
+      }})}
+      ${field('Yavaştan hızlıya geçiş süresi', 'curve_low_to_high_time_s', { unit: 's', step: '0.1', explain: {
+        up: '<b>Artırırsan</b> kabin yavaş/re-levelling hızında giderken hızlı sinyal gelince yüksek hıza daha yumuşak çıkar.',
+        down: '<b>Azaltırsan</b> yüksek hıza daha çabuk çıkar ama geçiş sertleşir.',
+        note: 'Sadece yukarı yönde, kabin hareket halindeyken (önce yavaş, sonra hızlı sinyal). Duruştan kalkışta İvmelenme süresi kullanılır. Aşağı yön valf ile ayarlanır, buradan değişmez. Aralık: 0.2-10s.',
+      }})}
+      ${field('Kalkış basınç bekleme süresi', 'curve_buildup_timeout_s', { unit: 's', step: '0.1', explain: {
+        up: '<b>Artırırsan</b> pompa kalkışta 0 Hz\'de basıncın oluşmasını daha uzun bekler; kalkış gecikebilir.',
+        down: '<b>Azaltırsan</b> basınç oluşmadan hızlanmaya geçebilir; kalkışta sarsıntı olabilir.',
+        note: 'Yukarı yönde, basınç yükselip düşmezse (min yükselme/düşme) bu süre sonunda yine de hızlanılır. Aralık: 0.5-10s.',
+      }})}
+      ${field('Seviyeleme kalkış yumuşatma süresi', 'curve_start_time_s', { unit: 's', step: '0.1', explain: {
+        up: '<b>Artırırsan</b> re-levelling ve revizyon kalkışı daha yumuşak başlar, hıza daha geç ulaşır.',
+        down: '<b>Azaltırsan</b> kalkış daha ani olur; 0 = rampasız, hıza tek adımda çıkar.',
+        note: 'Yavaş/re-levelling, ara (revizyon) ve kalkış hızlarına çıkarken kullanılır. Hızlıya çıkış İvmelenme süresiyle ayarlanır. Aralık: 0-3s.',
+      }})}
+      ${field('Soft-stop süresi', 'curve_soft_stop_time_s', { unit: 's', step: '0.1', explain: {
+        note: 'Acil/normal durdurma komutunda hızın sıfıra ne kadar sürede indirileceği. Çok kısa olursa ani fren etkisi yapar. Resmi aralık: 0-1.5s.',
+      }})}
+      <div class="explain" style="margin-top:1rem;">
+        <div class="line">Bu değerler kaydedilince hız tablosu (yüksek/levelling/ara) ve hidrolik dönüşüm otomatik güncellenir.</div>
+      </div>
+      <div class="btnbar">
+        <button class="action" onclick="saveCurve()">Kaydet</button>
+      </div>
+      <div class="msg" id="msg-curve"></div>
+    </div>
+  </section>
+
+  <section id="tab-mode">
+    <div class="card">
+      <h2>Çalışma Modu</h2>
+      <div class="field">
+        <label for="mode_value">Mod</label>
+        <select id="mode_value">
+          <option value="0">Normal çalışma</option>
+          <option value="1">Öğrenme modu</option>
+          <option value="2">Basınç tahliye testi</option>
+        </select>
+        <div class="explain">
+          <div class="line"><b>Normal:</b> standart sefer çalışması.</div>
+          <div class="line"><b>Öğrenme modu:</b> yeterli sayıda "yukarı" seferi yapıldıktan sonra, gerçek basınç verisine bakarak "Hız Eğrisi" sekmesindeki min_raise/min_drop değerleri için bir öneri üretir (aşağıda görünür). Yağ soğukken (min. sıcaklığın altında) seferler sayılmaz.</div>
+          <div class="line"><b>Basınç tahliye testi:</b> bakım amaçlı özel test modu.</div>
+        </div>
+      </div>
+      <div class="btnbar">
+        <button class="action" onclick="saveSection('mode')">Uygula</button>
+      </div>
+      <div class="msg" id="msg-mode"></div>
+    </div>
+
+    <div class="card" id="learn-card" style="display:none;">
+      <h2>Öğrenme Durumu</h2>
+      <div id="learn-status"></div>
+      <div id="learn-suggestion"></div>
+    </div>
+  </section>
+
+  <section id="tab-rides">
+    <div class="card">
+      <h2>Sefer Grafiği
+        <span class="sub">Her sefer kalkıştan duruştan 2 sn sonrasına kadar saniyede 5 örnekle kaydedilir (son 50 sefer).</span>
+      </h2>
+      <div class="chart-bar">
+        <select id="trace-select" onchange="showTrace(this.value)"></select>
+        <button class="action" onclick="loadTraces()">Yenile</button>
+      </div>
+      <div class="empty-hint" id="trace-empty" style="display:none;">Henüz kaydedilmiş sefer grafiği yok. Bir kayıt verildiğinde burada görünür.</div>
+      <div id="trace-charts">
+        <div class="chart-block">
+          <div class="chart-title">Frekans (Hz)</div>
+          <canvas class="chart" id="trace-hz"></canvas>
+        </div>
+        <div class="chart-block">
+          <div class="chart-title">Basınç (bar)</div>
+          <canvas class="chart" id="trace-pressure"></canvas>
+        </div>
+        <div class="chart-block">
+          <div class="chart-title">Motor akımı (A)</div>
+          <canvas class="chart" id="trace-current"></canvas>
+        </div>
+        <div class="chart-note" id="trace-note"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Seferler
+        <span class="sub">Son seferlerin basınç/sıcaklık/süre kayıtları</span>
+      </h2>
+      <div class="scroll-x">
+        <table id="rides-table"><thead><tr><th>#</th><th>Yön</th><th>Süre</th><th>Basınç</th><th>Sıcaklık</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="empty-hint" id="rides-empty" style="display:none;">Henüz kaydedilmiş sefer yok.</div>
+      <div class="btnbar">
+        <button class="action danger" onclick="clearRides()">Geçmişi Temizle</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-logs">
+    <div class="card">
+      <h2>Loglar
+        <span class="sub">Son olaylar — kalıcı dosyaya yazılıyor (data/app.log), dolmasın diye otomatik dönüyor</span>
+      </h2>
+      <div class="log-controls">
+        <label><input type="checkbox" id="logs-autorefresh" checked> Otomatik yenile (3sn)</label>
+        <button class="action secondary" onclick="loadLogs()" style="margin-top:0;">Şimdi Yenile</button>
+        <button class="action secondary" onclick="downloadLogs()" style="margin-top:0;">Logları indir</button>
+      </div>
+      <div class="log-box" id="log-box">Yükleniyor…</div>
+    </div>
+  </section>
+
+  <section id="tab-loss">
+    <div class="card">
+      <h2>Basınç Kaybı Kompanzasyonu
+        <span class="sub">Yük altında sürücüye gönderilen tork telafi değerini (C4-01) hesaplayan model</span>
+      </h2>
+      ${field('Normalize kayıp faktörü (rc)', 'loss_rc', { explain: {
+        note: 'Şu an hesaplama zincirinde kullanılmıyor, ileride referans için tutuluyor.',
+      }})}
+      ${field('Sıfır basınç kaybı (zero)', 'loss_zero', { step: '0.1', explain: {
+        up: '<b>Artırırsan</b> hesaplanan kayıp değeri her basınçta biraz daha <b>yüksek</b> çıkar (sabit öteleme).',
+        down: '<b>Azaltırsan</b> (negatif de olabilir) hesaplanan kayıp <b>düşer</b>.',
+      }})}
+      ${field('Motor kayma kompanzasyonu (slip_factor)', 'loss_slip_factor', { step: '0.1', explain: {
+        up: '<b>Artırırsan</b> basınç arttıkça kayıp telafisi daha <b>hızlı büyür</b>.',
+        down: '<b>Azaltırsan</b> (0 ise) basınca göre ek telafi uygulanmaz.',
+      }})}
+      ${field('Viskozite doğrusallığı (vpower)', 'loss_vpower', { explain: {
+        note: 'Yağ viskozitesinin kayıp hesabına etkisinin üssü. Negatif değer, yağ ısındıkça (viskozite düştükçe) kaybın azalacağı anlamına gelir — fiziksel olarak beklenen davranış budur.',
+      }})}
+      ${field('Tork kazanç faktörü', 'loss_torque_gain_factor', { explain: {
+        up: '<b>0\'dan büyük</b> yaparsan, hesaplanan kayıp değeri artık sürücüye gönderilen tork kazancını <b>gerçekten etkilemeye başlar</b> (şu an 0 olduğu için devre dışı, her zaman sabit bir değer gönderiliyor).',
+        down: 'Değer <b>0 ise</b>, basınç/sıcaklık ne olursa olsun sürücüye hep aynı (taban) kazanç gönderilir — bu şu anki güvenli/varsayılan durum.',
+        note: 'Gerçek sürücüye yazma sadece ayarlar dosyasında açıkça etkinleştirilmişse olur.',
+      }})}
+      ${field('Taban tork kazancı', 'loss_torque_gain_offset', { explain: {
+        up: '<b>Artırırsan</b> sürücüye her zaman daha <b>yüksek</b> bir taban tork kazancı (C4-01) gönderilir — motor yükü daha güçlü telafi eder ama aşırı akım riski de artar.',
+        down: '<b>Azaltırsan</b> taban kazanç düşer.',
+        note: '100 değeri, sürücünün fabrika varsayılanına (1.00 kazanç) denk gelir.',
+      }})}
+      <div class="btnbar">
+        <button class="action" onclick="saveSection('loss')">Kaydet</button>
+      </div>
+      <div class="msg" id="msg-loss"></div>
+    </div>
+  </section>
+
+  <section id="tab-limits">
+    <div class="card">
+      <h2>Limitler ve Alarmlar</h2>
+      <div class="row2">
+        ${field('Alarm 1 – min basınç', 'limits_alarm1_low_bar', { unit: 'bar' })}
+        ${field('Alarm 1 – max basınç', 'limits_alarm1_high_bar', { unit: 'bar' })}
+      </div>
+      ${field('Alarm 1 – max sıcaklık', 'limits_alarm1_max_temp_c', { unit: '°C' })}
+      <div class="field" style="flex-direction:row; align-items:center; gap:.5rem;">
+        <input id="limits_alarm1_nc" type="checkbox" style="width:auto;">
+        <label for="limits_alarm1_nc" style="margin:0;">Alarm 1 çıkışı NC (normalde kapalı kontak)</label>
+      </div>
+      <div class="explain">
+        <div class="line">Basınç bu aralığın dışına çıkarsa veya sıcaklık bu değeri aşarsa, <b>Alarm 1 çıkışı</b> (ayrı bir kontak çıkışı) tetiklenir. Aralığı <b>daraltırsan</b> alarm daha kolay/erken tetiklenir; <b>genişletirsen</b> daha toleranslı olur. NC işaretlenirse çıkış tersine çalışır: normalde (alarm yokken) kontak kapalı, alarm olunca açılır.</div>
+      </div>
+      <div class="row2" style="margin-top:1.1rem;">
+        ${field('Alarm 2 – min basınç', 'limits_alarm2_low_bar', { unit: 'bar' })}
+        ${field('Alarm 2 – max basınç', 'limits_alarm2_high_bar', { unit: 'bar' })}
+      </div>
+      ${field('Alarm 2 – max sıcaklık', 'limits_alarm2_max_temp_c', { unit: '°C' })}
+      <div class="field" style="flex-direction:row; align-items:center; gap:.5rem;">
+        <input id="limits_alarm2_nc" type="checkbox" style="width:auto;">
+        <label for="limits_alarm2_nc" style="margin:0;">Alarm 2 çıkışı NC (normalde kapalı kontak)</label>
+      </div>
+      ${field('Max levelling süresi', 'limits_max_levelling_time_s', { unit: 's', step: '0.5', explain: {
+        note: 'Kat hizalama bu süreden uzun sürerse, pompa zayıf demektir ve sistem otomatik olarak frekansı kademeli artırmaya başlar (aşağıdaki "Frekans artış yüzdesi" alanı). Çok kısa tutarsan normal yavaş hizalamalarda bile gereksiz erken devreye girer. Resmi aralık: 1-20s.',
+      }})}
+      ${field('Frekans artış yüzdesi (boş = kapalı)', 'limits_frequency_increase_pct', { unit: '%/3sn', explain: {
+        note: 'Max levelling süresi aşıldığında, her 3 saniyede hizalama frekansını bu yüzde kadar artırır (zayıf pompadan kurtarma). Boş bırakılırsa bu özellik devre dışı kalır. Resmi kılavuzdaki geçerli aralık: %1-50.',
+      }})}
+      ${field('Sürücü max frekansı (E1-04)', 'limits_max_frequency_hz', { unit: 'Hz', step: '0.1', explain: {
+        note: 'Sürücünün kendi max çıkış frekansı (Yaskawa E1-04) ile aynı girilmeli. Hiçbir frekans komutu bunu aşamaz; sürücü E1-04 üstündeki komutu zaten reddeder. Boş bırakılırsa motor etiket frekansı kullanılır. Aralık: 10-120 Hz.',
+      }})}
+      ${field('Güç limiti (boş = sınırsız)', 'limits_power_limit_kw', { unit: 'kW', explain: {
+        note: 'Motorun çekebileceği gücü üstten sınırlar. Boş bırakılırsa sınır uygulanmaz. Resmi aralık: 1-100kW.',
+      }})}
+      <div class="btnbar">
+        <button class="action" onclick="saveSection('limits')">Kaydet</button>
+      </div>
+      <div class="msg" id="msg-limits"></div>
+    </div>
+  </section>
+
+  <section id="tab-advanced">
+    <div class="card">
+      <h2>Gelişmiş Parametreler
+        <span class="sub">Sürücünün ham register'larına doğrudan erişim</span>
+      </h2>
+
+      <div class="explain" style="margin-bottom:.8rem;">
+        <div class="line">Çalışan sürücü: <b id="adv-active-drive">—</b>. Marka ve model seçimi <b>Sürücü</b> sekmesinde.</div>
+      </div>
+
+      <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+        <h3 style="font-size:.95rem; margin-bottom:.5rem;">Sürekli Adaptif Öğrenme</h3>
+        <div class="field chk">
+          <input type="checkbox" id="learn_continuous">
+          <label for="learn_continuous">Tüm sürüşleri takip et ve valf basıncını otomatik ayarla</label>
+        </div>
+        <div class="explain" style="margin-bottom:.8rem;">
+          <div class="line">Aktif edildiğinde, asansörün yaptığı her yolculuğun (yukarı yönde) basınç dalgalanması takip edilir. Asansör aşınması veya yağın ısınma/soğuma değişimleri (viskozite) hesaba katılarak, sistem kalkış ve duruş yumuşaklığı parametrelerini arka planda mikroskobik olarak kendi kendine günceller.</div>
+        </div>
+        <div class="btnbar">
+          <button class="action secondary" onclick="saveContinuousLearn()">Kaydet</button>
+        </div>
+        <div class="msg" id="msg-continuous"></div>
+      </div>
+
+      <div class="explain" style="margin-bottom:1rem; margin-top:1.2rem;">
+        <div class="line"><b>Dikkat:</b> Bu sayfa orijinal cihazdaki "Advanced Parameters" menüsünün karşılığıdır. Yanlış register'a yanlış değer yazmak sürücüye veya valfe zarar verebilir. Sadece ne yaptığınızı biliyorsanız kullanın.</div>
+      </div>
+
+      <h3 style="font-size:.95rem; margin:1.2rem 0 .5rem;">Sık kullanılan parametreler</h3>
+      <div class="explain" style="margin-bottom:.8rem;">
+        <div class="line">Bir satıra tıklayınca etiket otomatik dolar. Değerler bizim yazılımımızın şu an sürücüye yazdığı (ya da yazmayı beklediği) değerler — sürücüde okuduğun gerçek değer farklıysa, önce neden farklı olduğunu anlamadan üzerine yazma.</div>
+      </div>
+      <div id="adv-generic" style="overflow-x:auto; display:none;">
+        <table style="width:100%; border-collapse:collapse; font-size:.82rem;" id="adv-param-table-generic">
+          <thead>
+            <tr style="text-align:left; color:var(--text-dim, #777);">
+              <th style="padding:.3rem .5rem;">Etiket</th>
+              <th style="padding:.3rem .5rem;">Ne işe yarar</th>
+              <th style="padding:.3rem .5rem;">Bizim değer</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="adv-yaskawa">
+      <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; font-size:.82rem;" id="adv-param-table">
+        <thead>
+          <tr style="text-align:left; color:var(--text-dim, #777);">
+            <th style="padding:.3rem .5rem;">Etiket</th>
+            <th style="padding:.3rem .5rem;">Ne işe yarar</th>
+            <th style="padding:.3rem .5rem;">Bizim değer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="3" style="padding:.4rem .5rem; font-weight:700; background:rgba(0,0,0,.03);">Devreye alma (elle, tuş takımından yapılır — Modbus henüz çalışmaz)</td></tr>
+          <tr data-label="A1-01"><td style="padding:.3rem .5rem;">A1-01</td><td style="padding:.3rem .5rem;">Parametre erişim seviyesi</td><td style="padding:.3rem .5rem;">2 (Advance)</td></tr>
+          <tr data-label="H5-01"><td style="padding:.3rem .5rem;">H5-01</td><td style="padding:.3rem .5rem;">Modbus slave adresi</td><td style="padding:.3rem .5rem;">1F (hex) = 31</td></tr>
+          <tr data-label="H5-02"><td style="padding:.3rem .5rem;">H5-02</td><td style="padding:.3rem .5rem;">Haberleşme hızı</td><td style="padding:.3rem .5rem;">8 = 115.2kbps</td></tr>
+          <tr><td colspan="3" style="padding:.4rem .5rem; font-weight:700; background:rgba(0,0,0,.03);">Çalıştırma kontrolü (ev40ctl açılışta otomatik yazar)</td></tr>
+          <tr data-label="b1-01"><td style="padding:.3rem .5rem;">b1-01</td><td style="padding:.3rem .5rem;">Hız referansı kaynağı</td><td style="padding:.3rem .5rem;">2 = Modbus</td></tr>
+          <tr data-label="b1-02"><td style="padding:.3rem .5rem;">b1-02</td><td style="padding:.3rem .5rem;">Çalıştır komutu kaynağı</td><td style="padding:.3rem .5rem;">2 = Modbus</td></tr>
+          <tr data-label="b1-08"><td style="padding:.3rem .5rem;">b1-08</td><td style="padding:.3rem .5rem;">Program modunda RUN izni</td><td style="padding:.3rem .5rem;">1</td></tr>
+          <tr data-label="A1-02"><td style="padding:.3rem .5rem;">A1-02</td><td style="padding:.3rem .5rem;">Kontrol yöntemi</td><td style="padding:.3rem .5rem;">2 = Open loop vector</td></tr>
+          <tr data-label="o1-03"><td style="padding:.3rem .5rem;">o1-03</td><td style="padding:.3rem .5rem;">Frekans birim ölçeği</td><td style="padding:.3rem .5rem;">0 = 0.01Hz</td></tr>
+          <tr><td colspan="3" style="padding:.4rem .5rem; font-weight:700; background:rgba(0,0,0,.03);">Motor V/f ayarları (Motor sekmesinden de girilebilir)</td></tr>
+          <tr data-label="E1-01"><td style="padding:.3rem .5rem;">E1-01</td><td style="padding:.3rem .5rem;">Giriş (besleme) voltajı</td><td style="padding:.3rem .5rem;">Motor sekmesinden</td></tr>
+          <tr data-label="E1-04"><td style="padding:.3rem .5rem;">E1-04</td><td style="padding:.3rem .5rem;">Maksimum çıkış frekansı</td><td style="padding:.3rem .5rem;">Motor sekmesinden</td></tr>
+          <tr data-label="E1-06"><td style="padding:.3rem .5rem;">E1-06</td><td style="padding:.3rem .5rem;">Taban (nominal) frekans</td><td style="padding:.3rem .5rem;">Motor sekmesinden</td></tr>
+          <tr data-label="E1-13"><td style="padding:.3rem .5rem;">E1-13</td><td style="padding:.3rem .5rem;">Taban voltaj</td><td style="padding:.3rem .5rem;">Motor sekmesinden</td></tr>
+          <tr data-label="E2-01"><td style="padding:.3rem .5rem;">E2-01</td><td style="padding:.3rem .5rem;">Motor nominal akımı</td><td style="padding:.3rem .5rem;">Motor sekmesinden</td></tr>
+          <tr data-label="E2-03"><td style="padding:.3rem .5rem;">E2-03</td><td style="padding:.3rem .5rem;">Motor boşta akımı</td><td style="padding:.3rem .5rem;">Motor sekmesinden</td></tr>
+          <tr data-label="E2-04"><td style="padding:.3rem .5rem;">E2-04</td><td style="padding:.3rem .5rem;">Kutup sayısı</td><td style="padding:.3rem .5rem;">Motor sekmesinden</td></tr>
+          <tr data-label="E2-05"><td style="padding:.3rem .5rem;">E2-05</td><td style="padding:.3rem .5rem;">Sargılar arası direnç</td><td style="padding:.3rem .5rem;">Motor sekmesinden</td></tr>
+          <tr><td colspan="3" style="padding:.4rem .5rem; font-weight:700; background:rgba(0,0,0,.03);">Hızlanma/yavaşlama eğrisi (ev40ctl kendi yazılımında yapıyor — bunlar sıfırlanır)</td></tr>
+          <tr data-label="C1-01"><td style="padding:.3rem .5rem;">C1-01 … C1-11</td><td style="padding:.3rem .5rem;">Sürücünün kendi hızlanma/yavaşlama eğrisi</td><td style="padding:.3rem .5rem;">0 (sıfırlanmış — rampa yazılımda)</td></tr>
+          <tr data-label="C2-01"><td style="padding:.3rem .5rem;">C2-01 … C2-03</td><td style="padding:.3rem .5rem;">S-eğrisi karakteristiği</td><td style="padding:.3rem .5rem;">0 (sıfırlanmış)</td></tr>
+          <tr><td colspan="3" style="padding:.4rem .5rem; font-weight:700; background:rgba(0,0,0,.03);">Kompanzasyon ve diğer</td></tr>
+          <tr data-label="C4-01"><td style="padding:.3rem .5rem;">C4-01</td><td style="padding:.3rem .5rem;">Tork kompanzasyon kazancı (0-250)</td><td style="padding:.3rem .5rem;">Kompanzasyon sekmesinden, canlı yazılır</td></tr>
+          <tr data-label="C4-02"><td style="padding:.3rem .5rem;">C4-02</td><td style="padding:.3rem .5rem;">Kompanzasyon gecikme süresi</td><td style="padding:.3rem .5rem;">20</td></tr>
+          <tr data-label="C6-01"><td style="padding:.3rem .5rem;">C6-01</td><td style="padding:.3rem .5rem;">Yük görevi seviyesi</td><td style="padding:.3rem .5rem;">0 = Heavy duty</td></tr>
+          <tr data-label="C6-02"><td style="padding:.3rem .5rem;">C6-02</td><td style="padding:.3rem .5rem;">Taşıyıcı (PWM) frekansı</td><td style="padding:.3rem .5rem;">3 = 8kHz</td></tr>
+          <tr data-label="H2-02"><td style="padding:.3rem .5rem;">H2-02 / H2-03</td><td style="padding:.3rem .5rem;">M3-M4 / M5-M6 çıkış fonksiyonu</td><td style="padding:.3rem .5rem;">15 = pass-through</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="explain" style="margin-top:.6rem;">
+        <div class="line">Etiket formatı: harf+rakam grubu - parametre no (örn. "E1-13"). Grup önekleri (A1, A2, b1, C1-C6, d1, E1-E4, H2, H5, o1, o2, P1, P3, P4, P6, T1) resmi 22 grup tablosundan — başka bir grup girersen adres hesaplanamaz, hata alırsın.</div>
+      </div>
+      </div>
+
+      <div class="field" style="margin-top:1.2rem;">
+        <label for="adv_label" id="adv_label_text">Parametre etiketi (örn: C4-01, E1-13)</label>
+        <input id="adv_label" type="text" placeholder="C4-01">
+      </div>
+      <div class="field">
+        <label for="adv_address">...veya ham adres (örn: 0x215)</label>
+        <input id="adv_address" type="text" placeholder="0x215">
+      </div>
+      <div class="explain">
+        <div class="line">İkisinden sadece birini doldurun — etiket girilirse adres otomatik hesaplanır (resmi 22 grup tablosundan).</div>
+      </div>
+      <div class="btnbar">
+        <button class="action secondary" onclick="advRead()">Oku</button>
+      </div>
+      <div class="field" style="margin-top:1rem;">
+        <label for="adv_value">Değer (yazma için)</label>
+        <input id="adv_value" type="number" step="1">
+      </div>
+      <div class="btnbar">
+        <button class="action" onclick="advWrite()">Yaz</button>
+      </div>
+      <div class="msg" id="msg-advanced"></div>
+    </div>
+  </section>
+
+  <section id="tab-encoder">
+    <div class="card">
+      <h2>Kuyu Enkoderi
+        <span class="sub">Yeni kart J18 (0V / +24V / A). Regülatör kasnağındaki 24 V HTL enkoder, tek kanal.</span>
+      </h2>
+      <div id="shaft-live"></div>
+      <div class="field">
+        <label><input type="checkbox" id="encoder_enabled" style="width:auto;"> Enkoder bağlı (değişiklik yeniden başlatmadan sonra geçerli)</label>
+      </div>
+      ${field('Darbe / tur', 'encoder_pulses_per_rev', { step: 1, explain: { note: 'Enkoderin etiketindeki çözünürlük (ör. 1024). Yeniden başlatma gerekir.' } })}
+      ${field('Kasnak çapı', 'encoder_pulley_diameter_mm', { unit: 'mm', step: 0.1, explain: { note: 'Enkoderin bağlı olduğu kasnağın halat geçen çapı. mm/darbe = π × çap / darbe. Yeniden başlatma gerekir.' } })}
+    </div>
+
+    <div class="card">
+      <h2>Mesafeye Göre Yavaşlama
+        <span class="sub">Yalnız yukarı yön. B düştükten sonra kabin, öğrenilen mesafeye göre bir süre daha hızlı gider; yavaş seyir kısa ve her seferde aynı kalır.</span>
+      </h2>
+      <div class="field">
+        <label><input type="checkbox" id="encoder_distance_slowdown" style="width:auto;"> Mesafeye göre yavaşlama açık</label>
+        <div class="explain"><div class="line">Kapalıyken enkoder yalnız ölçer. Açıkken bile en az "öğrenme sefer sayısı" kadar normal sefer kaydedilmeden devreye girmez. Durma her zaman asansör kartının A sinyaliyle olur; enkoder darbesi kesilirse normal yavaşlamaya döner.</div></div>
+      </div>
+      ${field('Hedef yavaş seyir', 'encoder_creep_target_mm', { unit: 'mm', step: 1, explain: { up: 'Daha uzun, daha güvenli yaklaşma; sefer biraz uzar.', down: 'Daha kısa sefer; çok küçükse kabin kata yavaşlamadan gelebilir.' } })}
+      ${field('Güvenlik payı', 'encoder_safety_margin_mm', { unit: 'mm', step: 1, explain: { note: 'Öğrenilen en kısa yavaşlama mesafesinden ayrıca düşülür.' } })}
+      ${field('Öğrenme sefer sayısı', 'encoder_min_rides', { step: 1 })}
+      ${field('Pencere (son N sefer)', 'encoder_window', { step: 1 })}
+      <div class="btnbar">
+        <button class="action" onclick="saveSection('encoder')">Kaydet</button>
+        <button class="action danger" onclick="resetShaft()">Öğrenilenleri Sil</button>
+      </div>
+      <div class="msg" id="msg-encoder"></div>
+    </div>
+
+    <div class="card">
+      <h2>Öğrenilen Kuyu Verisi
+        <span class="sub">Yavaşlama = B düşmesinden A düşmesine kadar gidilen yol. Kayma = A düştükten sonraki 2 sn içinde gidilen yol.</span>
+      </h2>
+      <div id="shaft-learned"></div>
+      <div class="btnbar"><button class="action" onclick="loadShaft()">Yenile</button></div>
+    </div>
+  </section>
+
+  <section id="tab-wifi">
+    <div class="card">
+      <h2>Wi-Fi bağlantısı
+        <span class="sub">Kartı istediğiniz ağa bağlayın. Ağ kaydedilir; kart sonra bu ağı kendisi bulur.</span>
+      </h2>
+      <div class="field"><label>Şu anki bağlantı</label><input id="wifi_current" readonly></div>
+      <div class="field">
+        <label for="wifi_ssid">Ağ adı</label>
+        <input id="wifi_ssid" list="wifi_ssid_list" autocomplete="off" placeholder="listeden seçin veya yazın">
+        <datalist id="wifi_ssid_list"></datalist>
+      </div>
+      <div class="field">
+        <label for="wifi_password">Şifre</label>
+        <input id="wifi_password" type="password" autocomplete="new-password" placeholder="şifresiz ağ için boş bırakın">
+      </div>
+      <div class="explain"><div class="line">Bağlanırken kart şu anki ağdan ayrılır. Bu sayfayı kartın yayınından (ev40m) ya da başka bir ağdan açtıysanız bağlantınız kopabilir: kart yeni ağa geçince aynı ağa veya Tailscale'e bağlanıp sayfayı yenileyin. Bağlanamazsa kart eski ağına döner. Jumper takılıyken kart yeniden başlarsa yine kendi yayınını açar.</div></div>
+      <div class="btnbar">
+        <button class="action" onclick="connectWifi()">Bağlan</button>
+        <button class="action secondary" onclick="loadWifi()">Listeyi yenile</button>
+      </div>
+      <div class="msg" id="msg-wifi"></div>
+      <table style="margin-top:1rem; width:100%; border-collapse:collapse; font-size:.9rem;">
+        <thead><tr><th style="text-align:left;">Görünen ağlar</th><th>Güvenlik</th><th>Sinyal</th></tr></thead>
+        <tbody id="wifi_networks"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Wi-Fi olayları
+        <span class="sub">Kartın ağ değiştirme kaydı (data/wifi.log)</span>
+      </h2>
+      <div class="log-box" id="wifi-log">Yükleniyor…</div>
+      <div class="btnbar"><button class="action secondary" onclick="downloadLogs()">Logları indir</button></div>
+    </div>
+  </section>
+
+  <section id="tab-system">
+    <div class="card">
+      <h2>Sistem Bilgisi</h2>
+      <div class="field"><label>Kimlik</label><input id="sys_identification" readonly></div>
+      <div class="field"><label>Sürüm</label><input id="sys_version" readonly></div>
+      <div class="field"><label>Çalışma süresi</label><input id="sys_up_time" readonly></div>
+    </div>
+    <div class="card">
+      <h2>Uzman Ayarları
+        <span class="sub">Sürücü, motor, hız eğrisi, limitler, kuyu enkoderi, kompanzasyon, loglar ve gelişmiş parametreler. Açınca menünün altında ikinci bir satır görünür.</span>
+      </h2>
+      <div class="btnbar"><button class="action secondary" id="sys-expert-btn" onclick="setExpert(!expertOn())"></button></div>
+    </div>
+  </section>
+`;
+
+async function getJSON(path) { return (await fetch(path)).json(); }
+async function postJSON(path, body) {
+  const send = () => {
+    const headers = {'Content-Type':'application/json'};
+    const pin = sessionStorage.getItem('ev40_pin');
+    if (pin) headers['X-Service-Pin'] = pin;
+    return fetch(path, { method: 'POST', headers, body: JSON.stringify(body) });
+  };
+  let r = await send();
+  if (r.status === 401) {
+    const pin = window.prompt('Servis PIN giriniz:');
+    if (pin !== null) {
+      sessionStorage.setItem('ev40_pin', pin);
+      r = await send();
+    }
+  }
+  return r;
+}
+
+function fillPrefixed(prefix, data) {
+  for (const [k, v] of Object.entries(data)) {
+    const el = document.getElementById(prefix + '_' + k);
+    if (!el) continue;
+    if (el.type === 'checkbox') el.checked = !!v;
+    else el.value = v === null ? '' : v;
+    refreshRange(el.id);
+  }
+}
+
+// ---- Parameter limits: number box + slider, both bounded by /data/param_limits ----
+// Section names as the server knows them -> the prefix of their input ids.
+const LIMIT_PREFIX = { installation: 'inst', inverter: 'inv' };
+let PARAM_LIMITS = {};   // input id -> {min, max, step, nullable}
+
+function decimalsOf(step) {
+  const t = String(step);
+  return t.includes('.') ? t.split('.')[1].length : 0;
+}
+
+function fmtLimit(v) {
+  return Number(v).toLocaleString('tr-TR', { maximumFractionDigits: 3 });
+}
+
+function rangeProblem(id) {
+  const lim = PARAM_LIMITS[id];
+  const el = document.getElementById(id);
+  if (!lim || !el) return null;
+  if (el.value === '') {
+    // A number box the browser can't parse also reads as '' -- tell those apart.
+    if (el.validity && el.validity.badInput) return 'Geçerli bir sayı girin.';
+    return lim.nullable ? null : 'Boş bırakılamaz.';
+  }
+  const v = parseFloat(el.value);
+  if (!Number.isFinite(v)) return 'Geçerli bir sayı girin.';
+  if (v < lim.min || v > lim.max)
+    return `İzin verilen aralık: ${fmtLimit(lim.min)} … ${fmtLimit(lim.max)}`;
+  if (lim.step >= 1) {
+    const k = (v - lim.min) / lim.step;
+    if (Math.abs(k - Math.round(k)) > 1e-9)
+      return `${fmtLimit(lim.min)}'den başlayarak ${fmtLimit(lim.step)}'lik adımlarla girin.`;
+  }
+  return null;
+}
+
+function refreshRange(id) {
+  const lim = PARAM_LIMITS[id];
+  if (!lim) return;
+  const el = document.getElementById(id);
+  const wrap = document.getElementById(id + '__range');
+  const warn = document.getElementById(id + '__warn');
+  const slider = wrap.querySelector('input[type=range]');
+  const v = parseFloat(el.value);
+  // Slider shows the clamped position; the box keeps what was typed so the
+  // problem stays visible instead of being silently "fixed".
+  if (Number.isFinite(v)) slider.value = Math.min(lim.max, Math.max(lim.min, v));
+  const problem = rangeProblem(id);
+  el.classList.toggle('out-of-range', !!problem);
+  warn.textContent = problem || '';
+}
+
+function attachRange(id, lim) {
+  const el = document.getElementById(id);
+  const wrap = document.getElementById(id + '__range');
+  if (!el || !wrap) return;
+  PARAM_LIMITS[id] = lim;
+  el.min = lim.min; el.max = lim.max; el.step = lim.step;
+  const slider = wrap.querySelector('input[type=range]');
+  slider.min = lim.min; slider.max = lim.max; slider.step = lim.step;
+  wrap.querySelector('.rb.min').textContent = fmtLimit(lim.min);
+  wrap.querySelector('.rb.max').textContent = fmtLimit(lim.max);
+  wrap.hidden = false;
+  if (!slider.dataset.bound) {
+    slider.dataset.bound = '1';
+    slider.addEventListener('input', () => {
+      el.value = Number(slider.value).toFixed(decimalsOf(PARAM_LIMITS[id].step));
+      refreshRange(id);
+    });
+    el.addEventListener('input', () => refreshRange(id));
+  }
+  refreshRange(id);
+}
+
+async function setupParamLimits() {
+  let limits;
+  try { limits = await getJSON('/data/param_limits'); }
+  catch (e) { return; }  // older controller without the endpoint: plain boxes
+  for (const [section, keys] of Object.entries(limits)) {
+    const prefix = LIMIT_PREFIX[section] || section;
+    for (const [key, lim] of Object.entries(keys)) attachRange(prefix + '_' + key, lim);
+  }
+}
+
+function refreshAllRanges() {
+  Object.keys(PARAM_LIMITS).forEach(refreshRange);
+}
+
+// First out-of-range field of a section (by input-id prefix), or null.
+function firstRangeProblem(prefix) {
+  for (const id of Object.keys(PARAM_LIMITS)) {
+    if (!id.startsWith(prefix + '_')) continue;
+    const problem = rangeProblem(id);
+    if (problem) {
+      const label = document.querySelector(`label[for="${id}"]`);
+      const name = label ? label.childNodes[0].textContent.trim() : id;
+      const el = document.getElementById(id);
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el.focus();
+      return `${name}: ${problem}`;
+    }
+  }
+  return null;
+}
+
+// Shows the server's reason when it rejects a value (HTTP 400 + {error}).
+async function showSaveResult(name, res) {
+  if (res.ok) { showMsg(name, true, 'Kaydedildi.'); return true; }
+  let err = 'Hata oluştu.';
+  try { const j = await res.json(); if (j.error) err = 'Kaydedilmedi: ' + j.error; } catch (e) {}
+  showMsg(name, false, err);
+  return false;
+}
+
+function readPrefixed(prefix, keys) {
+  const out = {};
+  for (const k of keys) {
+    const el = document.getElementById(prefix + '_' + k);
+    if (!el) continue;
+    if (el.type === 'checkbox') out[k] = el.checked;
+    else if (el.tagName === 'SELECT') out[k] = el.value;
+    else out[k] = el.value === '' ? null : parseFloat(el.value);
+  }
+  return out;
+}
+
+function showMsg(name, ok, text) {
+  const el = document.getElementById('msg-' + name);
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'msg ' + (ok ? 'ok' : 'err');
+}
+
+let MOTOR_CATALOG = [];
+let PUMP_CATALOG = [];
+
+async function loadCatalogs() {
+  try {
+    const m = await getJSON('/data/catalog/motors');
+    MOTOR_CATALOG = m.motors || [];
+    const sel = document.getElementById('motor_model');
+    for (const r of MOTOR_CATALOG) {
+      const opt = document.createElement('option');
+      opt.value = r.code;
+      opt.textContent = `${r.code} — ${r.kw}kW, ${r.delta_v}V/${r.i_delta_a}A, ${r.hz}Hz${r.flywheel ? ', volanlı' : ''}`;
+      sel.appendChild(opt);
+    }
+  } catch (e) { /* catalog optional, ignore if unreachable */ }
+  document.getElementById('pump_calc_rpm').value = 2900;
+  try {
+    const p = await getJSON('/data/catalog/pumps');
+    PUMP_CATALOG = p.pumps || [];
+    const sel = document.getElementById('pump_model');
+    for (const r of PUMP_CATALOG) {
+      const ref = pumpRow10(r);
+      const opt = document.createElement('option');
+      opt.value = r.code;
+      opt.textContent = `${r.code} (${r.series}) — ${ref ? ref.lpm_50cst_2750rpm : '?'} L/dk @2750rpm/50cSt/10bar`;
+      sel.appendChild(opt);
+    }
+  } catch (e) { /* catalog optional, ignore if unreachable */ }
+}
+
+// Pump catalog entries now carry a full multi-pressure `curve` (10-80 bar),
+// not a single flat reference point -- this picks the 10 bar row, which is
+// what the UI's flow suggestion/reference panel stays anchored to (actual
+// runtime pressure compensation uses the full curve, server-side, against
+// the live-measured pressure -- see catalog/seim_pumps.py).
+function pumpRow10(pumpRecord) {
+  return pumpRecord.curve.find(c => c.bar === 10) || pumpRecord.curve[0];
+}
+
+function applyMotorCatalogSelection() {
+  const code = document.getElementById('motor_model').value;
+  if (!code) return;
+  const r = MOTOR_CATALOG.find(m => m.code === code);
+  if (!r) return;
+  document.getElementById('motor_voltage').value = r.delta_v;
+  document.getElementById('motor_frequency').value = r.hz;
+  document.getElementById('motor_power_kw').value = r.kw;
+  document.getElementById('motor_current_a').value = r.i_delta_a;
+  document.getElementById('motor_pole_count').value = 2;
+  refreshAllRanges();
+  showMsg('motor', true, 'Katalog değerleri dolduruldu (boşta akım/sargı direnci hariç) — gözden geçirip Kaydet\'e bas.');
+}
+
+function showPumpRefInfo(code) {
+  const el = document.getElementById('pump-ref-info');
+  const r = PUMP_CATALOG.find(p => p.code === code);
+  if (!r) { el.innerHTML = ''; return; }
+  const ref = pumpRow10(r);
+  const bars = r.curve.map(c => c.bar).join('-');
+  el.innerHTML = `<div class="line"><b>${r.code}</b> (${r.series}), 10 bar'da katalog referans değerleri:<br>
+    25 cSt: 2750rpm → ${ref.lpm_25cst_2750rpm} L/dk / ${ref.kw_25cst_2750rpm} kW, 3350rpm → ${ref.lpm_25cst_3350rpm} L/dk / ${ref.kw_25cst_3350rpm} kW<br>
+    50 cSt: 2750rpm → ${ref.lpm_50cst_2750rpm} L/dk / ${ref.kw_50cst_2750rpm} kW, 3350rpm → ${ref.lpm_50cst_3350rpm} L/dk / ${ref.kw_50cst_3350rpm} kW<br>
+    Katalogda ölçülen basınç noktaları: ${bars} bar — bu ${r.curve.length} noktanın tamamı artık sistemde: anlık ölçülen basınca göre hız komutu otomatik düzeltiliyor (bkz. açıklama altta).</div>`;
+}
+
+function interpolatePumpFlow(code, rpm, cst) {
+  const r = PUMP_CATALOG.find(p => p.code === code);
+  if (!r) return null;
+  const row = pumpRow10(r);
+  const lpm2750 = row[`lpm_${cst}cst_2750rpm`];
+  const lpm3350 = row[`lpm_${cst}cst_3350rpm`];
+  return lpm2750 + (lpm3350 - lpm2750) * (rpm - 2750) / (3350 - 2750);
+}
+
+function suggestRatedFlow() {
+  const code = document.getElementById('pump_model').value;
+  const rpm = parseFloat(document.getElementById('pump_calc_rpm').value);
+  const cst = parseInt(document.getElementById('pump_calc_cst').value);
+  const resEl = document.getElementById('pump-calc-result');
+  if (!code) { showMsg('pumpcalc', false, 'Önce bir pompa modeli seç.'); return; }
+  const lpm = interpolatePumpFlow(code, rpm, cst);
+  if (lpm === null) { showMsg('pumpcalc', false, 'Pompa bulunamadı.'); return; }
+  resEl.innerHTML = `<div class="line">${rpm} RPM / ${cst} cSt için tahmini debi: <b>${lpm.toFixed(1)} L/dk</b> (2750-3350 RPM arası doğrusal enterpolasyon)</div>`;
+  document.getElementById('inst_rated_flow_lpm').value = lpm.toFixed(1);
+  refreshRange('inst_rated_flow_lpm');
+  showMsg('pumpcalc', true, `Kurulum sekmesindeki "Pompa nominal debisi" alanına ${lpm.toFixed(1)} L/dk yazıldı — gözden geçirip orada Kaydet'e bas.`);
+}
+
+async function savePumpModel() {
+  const code = document.getElementById('pump_model').value;
+  try {
+    const res = await postJSON('/data/pump', { model: code });
+    const j = await res.json();
+    showMsg('pumpmodel', j.ok, j.ok ? 'Kaydedildi.' : ('Hata: ' + (j.error || 'bilinmeyen')));
+  } catch (e) { showMsg('pumpmodel', false, 'Bağlantı hatası.'); }
+}
+
+async function loadAll() {
+  const cfg = await getJSON('/config');
+  fillPrefixed('motor', cfg.motor || {});
+  fillPrefixed('inst', cfg.installation || {});
+  fillPrefixed('curve', cfg.curve || {});
+  fillPrefixed('loss', cfg.loss || {});
+  fillPrefixed('limits', cfg.limits || {});
+  fillPrefixed('inv', cfg.inverter || {});
+  fillPrefixed('learn', cfg.learn || {});
+  fillPrefixed('encoder', cfg.encoder || {});
+  if (cfg.mode) document.getElementById('mode_value').value = cfg.mode.value;
+  await setupParamLimits();
+  await loadDriveSelection();
+  const sys = await getJSON('/data/system');
+  fillPrefixed('sys', sys);
+  await loadCatalogs();
+  if (cfg.motor && cfg.motor.model) document.getElementById('motor_model').value = cfg.motor.model;
+  if (cfg.pump && cfg.pump.model) {
+    document.getElementById('pump_model').value = cfg.pump.model;
+    showPumpRefInfo(cfg.pump.model);
+  }
+  document.getElementById('pump_model').addEventListener('change', (e) => showPumpRefInfo(e.target.value));
+}
+
+async function saveSection(name) {
+  const ids = Array.from(document.querySelectorAll(`#tab-${name === 'mode' ? 'mode' : name} input, #tab-${name === 'mode' ? 'mode' : name} select`))
+    .filter(e => e.id.startsWith(name + '_'))
+    .map(e => e.id.replace(name + '_', ''));
+  let data;
+  if (name === 'mode') {
+    data = { value: parseInt(document.getElementById('mode_value').value) };
+  } else {
+    const problem = firstRangeProblem(name);
+    if (problem) { showMsg(name, false, problem); return; }
+    data = readPrefixed(name, ids);
+  }
+  try {
+    await showSaveResult(name, await postJSON('/data/' + name, data));
+  } catch (e) { showMsg(name, false, 'Bağlantı hatası.'); }
+}
+
+async function applyMotorToDrive() {
+  const problem = firstRangeProblem('motor');
+  if (problem) { showMsg('motor', false, problem + ' — sürücüye yazılmadı.'); return; }
+  const ids = Array.from(document.querySelectorAll('#tab-motor input'))
+    .filter(e => e.id.startsWith('motor_'))
+    .map(e => e.id.replace('motor_', ''));
+  const data = readPrefixed('motor', ids);
+  try {
+    const save = await postJSON('/data/motor', data);
+    if (!(await showSaveResult('motor', save))) {
+      document.getElementById('msg-motor').textContent += ' — sürücüye yazılmadı.';
+      return;
+    }
+    const res = await postJSON('/data/motor/apply', {});
+    const j = await res.json();
+    showMsg('motor', j.ok, j.ok ? 'Kaydedildi ve sürücüye yazıldı.' : ('Hata: ' + (j.error || 'bilinmeyen')));
+  } catch (e) { showMsg('motor', false, 'Bağlantı hatası.'); }
+}
+
+// ---- Sürücü tab: brand/model selection + per-brand setup guide ----
+let DRIVE_SEL = null;   // GET /data/drive_selection
+
+function driveLabel(driver, model) {
+  const b = DRIVE_SEL && DRIVE_SEL.catalog[driver];
+  if (!b) return `${driver} ${model}`;
+  const m = b.models.find(x => x.id === model);
+  return `${b.name} ${m ? m.name : model}`;
+}
+
+async function loadDriveSelection() {
+  try { DRIVE_SEL = await getJSON('/data/drive_selection'); }
+  catch (e) { return; }  // older controller: tab stays empty
+  const brandSel = document.getElementById('drv_brand');
+  brandSel.innerHTML = '';
+  for (const [id, b] of Object.entries(DRIVE_SEL.catalog)) {
+    if (DRIVE_SEL.supported.includes(id)) brandSel.add(new Option(b.name, id));
+  }
+  brandSel.value = DRIVE_SEL.saved.driver || DRIVE_SEL.active.driver;
+  fillDriveModels(DRIVE_SEL.saved.model);
+  renderDriveStatus();
+  renderDriveGuide();
+  renderAdvancedForBrand(DRIVE_SEL.active.driver);
+}
+
+function fillDriveModels(selected) {
+  const brand = DRIVE_SEL.catalog[document.getElementById('drv_brand').value];
+  const sel = document.getElementById('drv_model');
+  sel.innerHTML = '';
+  for (const m of brand.models) {
+    sel.add(new Option(m.name + (m.status === 'tested' ? '' : '  (sahada denenmedi)'), m.id));
+  }
+  if (selected && brand.models.some(m => m.id === selected)) sel.value = selected;
+}
+
+function onDriveBrandChange() {
+  fillDriveModels(null);
+  renderDriveGuide();
+}
+
+function renderDriveStatus() {
+  const a = DRIVE_SEL.active, s = DRIVE_SEL.saved;
+  let html = `<div class="line">Şu an çalışan: <b>${escapeHtml(driveLabel(a.driver, a.model))}</b>, Modbus adresi ${escapeHtml(a.slave_id)}.</div>`;
+  if (DRIVE_SEL.restart_needed) {
+    html += `<div class="line down">Kaydedilen seçim: <b>${escapeHtml(driveLabel(s.driver, s.model))}</b>, adres ${escapeHtml(s.slave_id)}. Geçerli olması için kontrolcüyü yeniden başlatın.</div>`;
+  }
+  document.getElementById('drv-status').innerHTML = html;
+}
+
+function renderDriveGuide() {
+  const brandId = document.getElementById('drv_brand').value;
+  const brand = DRIVE_SEL.catalog[brandId];
+  const model = brand.models.find(m => m.id === document.getElementById('drv_model').value) || brand.models[0];
+  document.getElementById('drv-abb-only').style.display = brand.frequency_scale_note ? '' : 'none';
+  document.getElementById('drv-scale-note').textContent = brand.frequency_scale_note || '';
+  document.getElementById('drv-model-note').innerHTML =
+    `<div class="line ${model.status === 'tested' ? 'up' : 'down'}">${escapeHtml(model.note)}</div>`;
+  document.getElementById('drv-guide-sub').textContent = `${brand.name} ${model.name} için`;
+
+  const steps = brand.panel_steps.map((s, i) => `<tr>
+      <td style="padding:.35rem .5rem; vertical-align:top;">${i + 1}</td>
+      <td style="padding:.35rem .5rem; vertical-align:top; white-space:nowrap;"><b>${escapeHtml(s.param)}</b></td>
+      <td style="padding:.35rem .5rem; vertical-align:top; white-space:nowrap;">${escapeHtml(s.value)}</td>
+      <td style="padding:.35rem .5rem; vertical-align:top;">${escapeHtml(s.why)}</td></tr>`).join('');
+  const list = items => '<ul style="margin:.3rem 0 0 1.1rem; padding:0;">' +
+    items.map(t => `<li style="margin:.2rem 0;">${escapeHtml(t)}</li>`).join('') + '</ul>';
+  const untested = model.status === 'tested' ? '' :
+    `<div class="explain" style="margin-bottom:.9rem;"><div class="line down"><b>Sahada denenmedi.</b> İlk çalıştırmada önce sadece okuma yapın: Gelişmiş sekmesinden birkaç parametreyi okuyup sürücü paneliyle karşılaştırın, sonra düşük hızda sefer deneyin.</div></div>`;
+
+  document.getElementById('drv-guide').innerHTML = `${untested}
+    <h3 style="font-size:.95rem; margin:.2rem 0 .4rem;">1. Sürücü panelinden yapılacaklar</h3>
+    <div class="explain" style="margin-bottom:.5rem;"><div class="line">Bunlar haberleşmenin kendisini ayarlar; Modbus çalışmadan önce sürücünün tuş takımından girilmelidir.</div></div>
+    <div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; font-size:.82rem;">
+      <thead><tr style="text-align:left; color:var(--text-dim);"><th style="padding:.3rem .5rem;">#</th><th style="padding:.3rem .5rem;">Parametre</th><th style="padding:.3rem .5rem;">Değer</th><th style="padding:.3rem .5rem;">Neden</th></tr></thead>
+      <tbody>${steps}</tbody></table></div>
+    <h3 style="font-size:.95rem; margin:1.1rem 0 .2rem;">2. Kontrolcünün kendisinin yazdıkları</h3>
+    ${list(brand.auto_steps)}
+    <h3 style="font-size:.95rem; margin:1.1rem 0 .2rem;">3. Motor ayarları</h3>
+    ${list(brand.motor_steps)}
+    ${brand.notes.length ? `<h3 style="font-size:.95rem; margin:1.1rem 0 .2rem;">Notlar</h3>${list(brand.notes)}` : ''}`;
+}
+
+function renderAdvancedForBrand(driver) {
+  const brand = DRIVE_SEL.catalog[driver];
+  if (!brand) return;
+  const model = brand.models.find(m => m.id === DRIVE_SEL.active.model);
+  document.getElementById('adv-active-drive').textContent = driveLabel(driver, DRIVE_SEL.active.model);
+  document.getElementById('adv-yaskawa').style.display = driver === 'yaskawa' ? '' : 'none';
+  const generic = document.getElementById('adv-generic');
+  generic.style.display = driver === 'yaskawa' ? 'none' : '';
+  const tbody = generic.querySelector('tbody');
+  tbody.innerHTML = '';
+  for (const p of brand.common_params) {
+    const tr = document.createElement('tr');
+    tr.dataset.label = p.label;
+    tr.style.cursor = 'pointer';
+    for (const text of [p.label, p.desc, p.value]) {
+      const td = document.createElement('td');
+      td.style.padding = '.3rem .5rem';
+      td.textContent = text;
+      tr.appendChild(td);
+    }
+    tr.addEventListener('click', () => {
+      document.getElementById('adv_label').value = p.label;
+      document.getElementById('adv_address').value = '';
+    });
+    tbody.appendChild(tr);
+  }
+  const ex = brand.label_example;
+  document.getElementById('adv_label').placeholder = ex;
+  document.getElementById('adv_label_text').textContent = `Parametre etiketi (örn: ${ex})`;
+  if (model && model.status !== 'tested') {
+    document.getElementById('adv-active-drive').textContent += ' (sahada denenmedi)';
+  }
+}
+
+async function saveDriveSelection() {
+  const problem = firstRangeProblem('inv');
+  if (problem) { showMsg('drive', false, problem); return; }
+  const driver = document.getElementById('drv_brand').value;
+  const data = {
+    driver,
+    model: document.getElementById('drv_model').value,
+    slave_id: parseInt(document.getElementById('inv_slave_id').value, 10),
+  };
+  if (DRIVE_SEL.catalog[driver].frequency_scale_note) data.frequency_scaling_hz = parseFloat(document.getElementById('inv_frequency_scaling_hz').value);
+  if (driver !== DRIVE_SEL.active.driver &&
+      !confirm(`Sürücü markası ${DRIVE_SEL.catalog[driver].name} olarak değişecek.\n\n` +
+               'Yeniden başlatmadan önce "Kurulum Adımları" listesindeki panel ayarlarının yapıldığından ' +
+               've doğru sürücünün bağlı olduğundan emin olun. Devam edilsin mi?')) return;
+  try {
+    const ok = await showSaveResult('drive', await postJSON('/data/inverter', data));
+    if (ok) {
+      DRIVE_SEL = await getJSON('/data/drive_selection');
+      renderDriveStatus();
+      if (DRIVE_SEL.restart_needed) showMsg('drive', true, 'Kaydedildi. Geçerli olması için kontrolcüyü yeniden başlatın.');
+    }
+  } catch (e) { showMsg('drive', false, 'Bağlantı hatası.'); }
+}
+
+async function restartController() {
+  if (!confirm('Kontrolcü yeniden başlatılacak (birkaç saniye arayüz cevap vermez). Asansör dururken yapın. Devam edilsin mi?')) return;
+  try {
+    const j = await (await postJSON('/data/system/restart', {})).json();
+    if (!j.ok) { showMsg('drive', false, 'Yeniden başlatılmadı: ' + (j.error || 'bilinmeyen')); return; }
+  } catch (e) { showMsg('drive', false, 'Bağlantı hatası.'); return; }
+  showMsg('drive', true, 'Yeniden başlatılıyor… sayfa hazır olunca kendiliğinden yenilenecek.');
+  const started = Date.now();
+  await new Promise(r => setTimeout(r, 4000));
+  while (Date.now() - started < 90000) {
+    try { await getJSON('/status'); location.reload(); return; }
+    catch (e) { await new Promise(r => setTimeout(r, 2000)); }
+  }
+  showMsg('drive', false, 'Kontrolcü 90 saniyede geri gelmedi. Loglara bakın (servis systemd ile mi çalışıyor?).');
+}
+
+async function saveContinuousLearn() {
+  const data = { continuous: document.getElementById('learn_continuous').checked };
+  try {
+    const res = await postJSON('/data/learn', data);
+    const j = await res.json();
+    showMsg('continuous', j.ok, j.ok ? 'Kaydedildi.' : ('Hata: ' + (j.error || 'bilinmeyen')));
+  } catch (e) { showMsg('continuous', false, 'Bağlantı hatası.'); }
+}
+
+async function prepAutotune() {
+  const problem = firstRangeProblem('motor');
+  if (problem) { showMsg('autotune', false, problem + ' — sürücüye yazılmadı.'); return; }
+  const ids = Array.from(document.querySelectorAll('#tab-motor input'))
+    .filter(e => e.id.startsWith('motor_'))
+    .map(e => e.id.replace('motor_', ''));
+  const data = readPrefixed('motor', ids);
+  try {
+    const save = await postJSON('/data/motor', data);
+    if (!(await showSaveResult('autotune', save))) {
+      document.getElementById('msg-autotune').textContent += ' — sürücüye yazılmadı.';
+      return;
+    }
+    const res = await postJSON('/data/motor/autotune_prep', {});
+    const j = await res.json();
+    showMsg('autotune', j.ok, j.ok
+      ? 'T1-03…T1-07 sürücüye yazıldı. Şimdi sürücü tuş takımından devam et.'
+      : ('Hata: ' + (j.error || 'bilinmeyen')));
+  } catch (e) { showMsg('autotune', false, 'Bağlantı hatası.'); }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const tbl = document.getElementById('adv-param-table');
+  if (!tbl) return;
+  tbl.querySelectorAll('tr[data-label]').forEach(row => {
+    row.style.cursor = 'pointer';
+    row.addEventListener('click', () => {
+      document.getElementById('adv_label').value = row.dataset.label;
+      document.getElementById('adv_address').value = '';
+    });
+  });
+});
+
+function advPayload() {
+  const label = document.getElementById('adv_label').value.trim();
+  const address = document.getElementById('adv_address').value.trim();
+  return label ? { label } : { address };
+}
+
+async function advRead() {
+  try {
+    const payload = advPayload();
+    if (!payload.label && !payload.address) { showMsg('advanced', false, 'Etiket veya adres girin.'); return; }
+    const j = await (await postJSON('/data/params/read', payload)).json();
+    if (j.ok) {
+      document.getElementById('adv_value').value = j.value;
+      showMsg('advanced', true, `Okundu: ${j.address} = ${j.value}`);
+    } else {
+      showMsg('advanced', false, 'Hata: ' + (j.error || 'bilinmeyen'));
+    }
+  } catch (e) { showMsg('advanced', false, 'Bağlantı hatası.'); }
+}
+
+async function advWrite() {
+  try {
+    const payload = advPayload();
+    if (!payload.label && !payload.address) { showMsg('advanced', false, 'Etiket veya adres girin.'); return; }
+    payload.value = document.getElementById('adv_value').value;
+    if (payload.value === '') { showMsg('advanced', false, 'Yazılacak değeri girin.'); return; }
+    if (!confirm(`${payload.label || payload.address} register'ına ${payload.value} yazılacak. Emin misiniz?`)) return;
+    const j = await (await postJSON('/data/params/write', payload)).json();
+    showMsg('advanced', j.ok, j.ok ? `Yazıldı: ${j.address}` : ('Hata: ' + (j.error || 'bilinmeyen')));
+  } catch (e) { showMsg('advanced', false, 'Bağlantı hatası.'); }
+}
+
+async function saveInstallation() {
+  const problem = firstRangeProblem('inst');
+  if (problem) { showMsg('installation', false, problem); return; }
+  const data = readPrefixed('inst', ['ram_diameter_mm','number_of_rams','suspension_ratio','rated_flow_lpm','conversion_factor','conversion_offset']);
+  try {
+    await showSaveResult('installation', await postJSON('/data/installation', data));
+  } catch (e) { showMsg('installation', false, 'Bağlantı hatası.'); }
+}
+
+async function saveCurve() {
+  const problem = firstRangeProblem('curve');
+  if (problem) { showMsg('curve', false, problem); return; }
+  const data = readPrefixed('curve', ['nominal_speed_ms','levelling_speed_ms','re_levelling_speed_ms','intermediate_speed_ms','acc_time_s','dec_time_s','low_to_high_time_s','buildup_timeout_s','start_time_s','soft_stop_time_s']);
+  try {
+    if (!(await showSaveResult('curve', await postJSON('/data/curve', data)))) return;
+    await showSaveResult('curve', await postJSON('/config', { speeds: {
+      high: data.nominal_speed_ms,
+      levelling: data.levelling_speed_ms,
+      re_levelling: data.re_levelling_speed_ms,
+      intermediate: data.intermediate_speed_ms,
+    }}));
+  } catch (e) { showMsg('curve', false, 'Bağlantı hatası.'); }
+}
+
+const COUNTER_LABELS = {
+  'err.comm.fail': 'Haberleşme hatası (genel)',
+  'warn.comm.tmo': 'Haberleşme zaman aşımı',
+  'warn.comm.crc': 'Haberleşme CRC hatası',
+  'err.comm.read': 'Sürücü okuma hatası',
+  'err.comm.write': 'Sürücü yazma hatası',
+  'warn.press.inv': 'Basınç sensörü aşırı okuma',
+  'err.press.inv': 'Geçersiz basınç okuması',
+  'err.temp.inv': 'Geçersiz sıcaklık okuması',
+  'warn.temp.read': 'Sıcaklık okuma hatası',
+  'warn.learn.unsuccessful': 'Başarısız öğrenme seferi',
+  'err.inspection': 'İnceleme modu hatası',
+  'err.input.fault': 'Giriş hatası (geçersiz sinyal / aşağı-yukarı birlikte / pompa durdurma)',
+  'warn.ext.alarm': 'Harici alarm girişi',
+};
+
+let lastSignalPins = null;
+
+// ---- Ana Sayfa: plain-language summary of /status ----
+function homeState(dirs) {
+  const up = dirs?.up || 0, down = dirs?.down || 0;
+  if ((up | down) & 4) return { text: 'Revizyon (bakım) modu', icon: '⚠', cls: 'insp', detail: 'Kabin bakım hızında hareket eder.' };
+  if (up & 3) return { text: up & 2 ? 'Yukarı gidiyor' : 'Yukarı, yavaş', icon: '▲', cls: 'up', detail: up & 2 ? 'Seyir hızında' : 'Kata yaklaşıyor / kat hizalama' };
+  if (down & 3) return { text: down & 2 ? 'Aşağı gidiyor' : 'Aşağı, yavaş', icon: '▼', cls: 'down', detail: down & 2 ? 'Seyir hızında' : 'Kata yaklaşıyor / kat hizalama' };
+  return { text: 'Bekliyor', icon: '■', cls: '', detail: 'Kabin duruyor, komut yok.' };
+}
+
+function renderHome(st) {
+  if (!document.getElementById('home-state')) return;
+  const s = homeState(st.directions);
+  const icon = document.getElementById('home-icon');
+  icon.textContent = s.icon;
+  icon.className = 'icon ' + s.cls;
+  document.getElementById('home-state').textContent = s.text;
+  document.getElementById('home-detail').textContent = s.detail;
+
+  const drv = freshDrive(st);
+  const num = (v, d, unit) => (v === null || v === undefined) ? '—' : v.toFixed(d) + '<small>' + unit + '</small>';
+  document.getElementById('home-pressure').innerHTML = num(st.pressure_bar, 1, 'bar');
+  document.getElementById('home-temp').innerHTML = num(st.temperature_c, 0, '°C');
+  document.getElementById('home-hz').innerHTML = num(drv ? drv.output_hz : st.reference_frequency_hz, 1, 'Hz');
+  document.getElementById('home-amp').innerHTML = num(drv ? drv.current_a : null, 1, 'A');
+
+  const up = st.directions?.up || 0, down = st.directions?.down || 0;
+  const lamps = [['A', 'yukarı yavaş', up & 1], ['B', 'yukarı hızlı', up & 2], ['D', 'aşağı yavaş', down & 1],
+                 ['C', 'aşağı hızlı', down & 2], ['I', 'revizyon', (up | down) & 4]];
+  document.getElementById('home-lamps').innerHTML = lamps.map(([k, l, on]) =>
+    `<div class="lamp ${on ? 'lit' : ''}"><b>${k}</b>${l}</div>`).join('');
+
+  const problems = [];
+  if (!drv) problems.push(['err', 'Sürücü cevap vermiyor: RS-485 kablosunu, sürücü enerjisini ve Modbus adresini kontrol edin.']);
+  if (st.pump_stop_active) problems.push(['err', 'Pompa durdurma girişi aktif: sürücü çalıştırılmıyor (Giriş / Çıkış sayfası).']);
+  if (st.pressure_bar === null || st.pressure_bar === undefined) problems.push(['warn', 'Basınç okunamıyor: sensör bağlantısını kontrol edin.']);
+  if (st.temperature_c === null || st.temperature_c === undefined) problems.push(['warn', 'Yağ sıcaklığı okunamıyor: DS18B20 bağlantısını kontrol edin.']);
+  (st.io || []).filter(c => c.kind === 'input' && c.function === 'alarm' && c.active)
+    .forEach(c => problems.push(['err', 'Harici alarm girişi aktif: ' + c.name + ' (' + c.terminal + ')']));
+  (st.counters || []).filter(c => c.count > 0 && !c.id.startsWith('up.') && !c.id.startsWith('info.'))
+    .forEach(c => problems.push([c.id.startsWith('err.') ? 'err' : 'warn',
+      (COUNTER_LABELS[c.id] || c.id) + ': ' + c.count + ' kez (kayıtlı geçmiş)']));
+  const box = document.getElementById('home-health');
+  const actions = document.getElementById('home-health-actions');
+  if (problems.length === 0) {
+    box.className = 'health ok';
+    box.textContent = '✓ Her şey yolunda';
+    actions.style.display = 'none';
+  } else {
+    box.className = 'health ' + (problems.some(p => p[0] === 'err') ? 'err' : 'warn');
+    box.innerHTML = '<b>Dikkat edilmesi gerekenler:</b><ul>' + problems.map(p => '<li>' + escapeHtml(p[1]) + '</li>').join('') + '</ul>';
+    actions.style.display = 'flex';
+  }
+}
+
+// ---- Kurulum Sihirbazı: the essential fields of the expert pages ----
+const WIZARD = {
+  motor: { prefix: 'wz_motor_', keys: ['voltage', 'current_a', 'power_kw', 'rpm', 'frequency'], url: '/data/motor' },
+  installation: { prefix: 'wz_inst_', keys: ['ram_diameter_mm', 'number_of_rams', 'suspension_ratio', 'rated_flow_lpm'], url: '/data/installation' },
+  curve: { prefix: 'wz_curve_', keys: ['nominal_speed_ms', 'levelling_speed_ms', 'acc_time_s', 'dec_time_s'], url: '/data/curve' },
+};
+
+function wizardStepDone(name) {
+  const w = WIZARD[name];
+  return w.keys.every(k => {
+    const v = document.getElementById(w.prefix + k).value;
+    return v !== '' && Number(v) > 0;
+  });
+}
+
+function markWizard() {
+  ['motor', 'installation', 'curve'].forEach((name, i) => {
+    document.getElementById('wz-n' + (i + 2)).classList.toggle('done', wizardStepDone(name));
+  });
+}
+
+async function loadWizard() {
+  try {
+    const cfg = await getJSON('/config');
+    const src = { motor: cfg.motor || {}, installation: cfg.installation || {}, curve: cfg.curve || {} };
+    for (const [name, w] of Object.entries(WIZARD)) {
+      for (const k of w.keys) {
+        const v = src[name][k];
+        document.getElementById(w.prefix + k).value = (v === null || v === undefined) ? '' : v;
+      }
+    }
+    markWizard();
+    if (!DRIVE_SEL) DRIVE_SEL = await getJSON('/data/drive_selection');
+    const sel = DRIVE_SEL.saved || DRIVE_SEL.running || {};
+    const ok = !!(sel.driver && sel.model);
+    document.getElementById('wz-drive').innerHTML = ok
+      ? `<div class="line">Seçili: <b>${escapeHtml(driveLabel(sel.driver, sel.model))}</b></div>`
+      : '<div class="line">Henüz sürücü seçilmemiş.</div>';
+    document.getElementById('wz-n1').classList.toggle('done', ok);
+  } catch (e) {
+    showMsg('wz-motor', false, 'Ayarlar okunamadı (bağlantı hatası).');
+  }
+}
+
+async function saveWizard(name) {
+  const w = WIZARD[name];
+  const data = {};
+  for (const k of w.keys) {
+    const v = document.getElementById(w.prefix + k).value;
+    data[k] = v === '' ? null : parseFloat(v);
+  }
+  const msgName = 'wz-' + name;
+  try {
+    if (!(await showSaveResult(msgName, await postJSON(w.url, data)))) return;
+    if (name === 'curve') {
+      await showSaveResult(msgName, await postJSON('/config', { speeds: {
+        high: data.nominal_speed_ms, levelling: data.levelling_speed_ms } }));
+    }
+    markWizard();
+    loadAll();   // keep the expert pages in step
+  } catch (e) { showMsg(msgName, false, 'Bağlantı hatası.'); }
+}
+
+// ---- Giriş / Çıkış ----
+let IO = null;
+
+function ioRow(c) {
+  let fn;
+  if (c.reserved) {
+    fn = `<div class="io-note">Sürücü bağlantısına ayrılmış: <b>${escapeHtml(c.reserved)}</b></div>`;
+  } else if (!c.available) {
+    fn = '<div class="io-note">Bu kartta yok (yalnız yeni kartta var).</div>';
+  } else {
+    fn = `<select id="io_${c.id}_function" aria-label="${escapeHtml(c.name)} işlevi">` +
+      Object.entries(IO.functions[c.kind]).map(([k, l]) =>
+        `<option value="${k}" ${k === c.function ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('') + '</select>';
+  }
+  const editable = !c.reserved && c.available;
+  const inv = editable
+    ? `<label><input type="checkbox" id="io_${c.id}_invert" ${c.invert ? 'checked' : ''}> ${c.kind === 'input' ? 'NC' : 'Ters'}</label>` : '';
+  const test = (editable && c.kind === 'output') ? `<button class="action secondary" onclick="testIo('${c.id}')">Test</button>` : '';
+  return `<div class="io-row"><div class="io-dot" id="io-dot-${c.id}"></div>
+    <div class="io-term"><div class="io-name ${c.kind === 'output' ? 'out' : ''}">${escapeHtml(c.name)}</div>
+      <div class="io-where">${escapeHtml(c.terminal)}<span>${escapeHtml(c.rating)}</span></div></div>
+    <div class="io-fn">${fn}</div><div class="io-opts">${inv}${test}</div></div>`;
+}
+
+async function loadValves() {
+  try {
+    const v = await getJSON('/data/valves');
+    if (v.profile) document.getElementById('valve_profile').value = v.profile;
+    if (v.k1_mode) document.getElementById('valve_k1_mode').value = v.k1_mode;
+  } catch (e) { /* keep defaults */ }
+}
+
+function onValveProfileChange() {
+  const p = document.getElementById('valve_profile').value;
+  if (p === 'ev40') document.getElementById('valve_k1_mode').value = 'disabled';
+  else if (p === 'gmv_blain_bucher') document.getElementById('valve_k1_mode').value = 'up_valve';
+}
+
+async function saveValves() {
+  const profile = document.getElementById('valve_profile').value;
+  const k1_mode = document.getElementById('valve_k1_mode').value;
+  try {
+    await showSaveResult('valves', await postJSON('/data/valves/set', { profile, k1_mode }));
+  } catch (e) { showMsg('valves', false, 'Bağlantı hatası.'); }
+}
+
+async function loadSensorsExt() {
+  try {
+    const s = await getJSON('/data/sensors_ext');
+    if (s.j13_mode) document.getElementById('sx_j13_mode').value = s.j13_mode;
+    if (s.j13_max_value !== undefined) document.getElementById('sx_j13_max').value = s.j13_max_value;
+    if (s.j18_mode) document.getElementById('sx_j18_mode').value = s.j18_mode;
+    if (s.flow_pulses_per_liter !== undefined) document.getElementById('sx_ppl').value = s.flow_pulses_per_liter;
+    document.getElementById('sx_pwm_en').checked = !!s.pwm_enabled;
+    if (s.pwm_freq_hz !== undefined) document.getElementById('sx_pwm_freq').value = s.pwm_freq_hz;
+    document.getElementById('sx_can_en').checked = !!s.can_enabled;
+    if (s.can_bitrate !== undefined) document.getElementById('sx_can_br').value = String(s.can_bitrate);
+  } catch (e) { /* keep defaults */ }
+}
+
+async function saveSensorsExt() {
+  const payload = {
+    j13_mode: document.getElementById('sx_j13_mode').value,
+    j13_max_value: parseFloat(document.getElementById('sx_j13_max').value || '200'),
+    j18_mode: document.getElementById('sx_j18_mode').value,
+    flow_pulses_per_liter: parseFloat(document.getElementById('sx_ppl').value || '100'),
+    pwm_enabled: document.getElementById('sx_pwm_en').checked,
+    pwm_freq_hz: parseInt(document.getElementById('sx_pwm_freq').value || '180', 10),
+    can_enabled: document.getElementById('sx_can_en').checked,
+    can_bitrate: parseInt(document.getElementById('sx_can_br').value || '250000', 10),
+  };
+  try {
+    await showSaveResult('sensors-ext', await postJSON('/data/sensors_ext/set', payload));
+  } catch (e) { showMsg('sensors-ext', false, 'Bağlantı hatası.'); }
+}
+
+async function loadIo() {
+  loadValves();
+  loadSensorsExt();
+  try { IO = await getJSON('/data/io_status'); }
+  catch (e) { document.getElementById('io-inputs').innerHTML = '<div class="empty-hint">Okunamadı.</div>'; return; }
+  document.getElementById('io-inputs').innerHTML = IO.channels.filter(c => c.kind === 'input').map(ioRow).join('');
+  document.getElementById('io-outputs').innerHTML = IO.channels.filter(c => c.kind === 'output').map(ioRow).join('');
+  paintIo(IO);
+}
+
+function paintIo(d) {
+  for (const c of d.channels) {
+    const dot = document.getElementById('io-dot-' + c.id);
+    if (dot) dot.classList.toggle('on', !!c.active);
+  }
+}
+
+async function refreshIo() {
+  try { paintIo(await getJSON('/data/io_status')); } catch (e) { /* keep last */ }
+}
+
+async function saveIo() {
+  if (!IO) return;
+  const data = {};
+  for (const c of IO.channels) {
+    const fn = document.getElementById(`io_${c.id}_function`);
+    const inv = document.getElementById(`io_${c.id}_invert`);
+    if (fn) data[c.id + '_function'] = fn.value;
+    if (inv) data[c.id + '_invert'] = inv.checked;
+  }
+  try {
+    if (await showSaveResult('io', await postJSON('/data/io', data))) loadIo();
+  } catch (e) { showMsg('io', false, 'Bağlantı hatası.'); }
+}
+
+async function testIo(ch) {
+  try {
+    const j = await (await postJSON('/data/io/test', { channel: ch })).json();
+    showMsg('io', j.ok, j.ok ? 'Kontak 2 saniye kapatıldı (kayıtlı ayara göre).' : j.error);
+  } catch (e) { showMsg('io', false, 'Bağlantı hatası.'); }
+}
+
+function renderSignals(containerId, bitmask) {
+  const el = document.getElementById(containerId);
+  if (bitmask === undefined || bitmask === null) { el.innerHTML = ''; return; }
+  const labels = ['Alçak hız', 'Yüksek hız', 'İnceleme'];
+  el.innerHTML = labels.map((l, i) => {
+    const lit = (bitmask & (1 << i)) !== 0;
+    return `<div class="signal ${lit ? 'lit' : ''}">${l}</div>`;
+  }).join('');
+}
+
+// ---------------------------------------------------------------------------
+// Charts: small dependency-free canvas line chart (the Pi usually runs
+// offline on its own hotspot, so no CDN chart library).
+// ---------------------------------------------------------------------------
+const CHART_COLORS = { ref: '#2a5db0', out: '#d9822b', pressure: '#1d8a4a', current: '#7b4bb7' };
+
+function niceStep(raw) {
+  if (!(raw > 0)) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
+}
+
+function fmtTick(v, step) {
+  const decimals = step >= 1 ? 0 : Math.min(3, Math.ceil(-Math.log10(step)));
+  return v.toFixed(decimals);
+}
+
+// series: [{label, color, points: [[x, y|null], ...]}]
+// opts: {xRange: [x0, x1], zero: bool, xFmt: v => string}
+function drawChart(canvas, series, opts = {}) {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;  // tab hidden -- drawn again when shown
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const css = getComputedStyle(document.documentElement);
+  const gridColor = css.getPropertyValue('--border').trim() || '#e2e5ea';
+  const textColor = css.getPropertyValue('--text-faint').trim() || '#8a93a3';
+  ctx.font = '11px system-ui, sans-serif';
+
+  const valid = series.flatMap(s => s.points.filter(p => p[1] !== null && p[1] !== undefined && isFinite(p[1])));
+  if (!valid.length) {
+    ctx.fillStyle = textColor; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('veri yok', w / 2, h / 2);
+    return;
+  }
+  const pad = { l: 44, r: 12, t: series.length > 1 ? 20 : 10, b: 22 };
+  const xs = valid.map(p => p[0]), ys = valid.map(p => p[1]);
+  let [x0, x1] = opts.xRange || [Math.min(...xs), Math.max(...xs)];
+  if (x1 - x0 < 1e-9) x1 = x0 + 1;
+  let y0 = Math.min(...ys), y1 = Math.max(...ys);
+  if (opts.zero) y0 = Math.min(0, y0);
+  // minSpan: don't blow sensor noise up to full height (e.g. ±0.1 bar).
+  const minSpan = opts.minSpan || 1e-9;
+  if (y1 - y0 < minSpan) {
+    const mid = (y0 + y1) / 2;
+    y0 = mid - minSpan / 2; y1 = mid + minSpan / 2;
+    if (opts.zero && y0 < 0) { y1 -= y0; y0 = 0; }
+  }
+  const span = y1 - y0;
+  y1 += span * 0.08;
+  if (!opts.zero || y0 < 0) y0 -= span * 0.08;
+
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const X = x => pad.l + (x - x0) / (x1 - x0) * pw;
+  const Y = y => pad.t + (1 - (y - y0) / (y1 - y0)) * ph;
+
+  // grid + y labels
+  const yStep = niceStep((y1 - y0) / 4);
+  ctx.strokeStyle = gridColor; ctx.lineWidth = 1; ctx.fillStyle = textColor;
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let v = Math.ceil(y0 / yStep) * yStep; v <= y1 + 1e-9; v += yStep) {
+    const y = Math.round(Y(v)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.fillText(fmtTick(v, yStep), pad.l - 6, y);
+  }
+  // x labels
+  const xStep = niceStep((x1 - x0) / 6);
+  const xFmt = opts.xFmt || (v => fmtTick(v, xStep));
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let v = Math.ceil(x0 / xStep) * xStep; v <= x1 + 1e-9; v += xStep) {
+    ctx.fillText(xFmt(v), X(v), h - pad.b + 5);
+  }
+  // series (gaps where a value is missing)
+  ctx.lineWidth = 2; ctx.lineJoin = 'round';
+  for (const s of series) {
+    ctx.strokeStyle = s.color;
+    ctx.beginPath();
+    let drawing = false;
+    const good = s.points.filter(p => p[1] !== null && p[1] !== undefined && isFinite(p[1]));
+    for (const [x, y] of s.points) {
+      if (y === null || y === undefined || !isFinite(y)) { drawing = false; continue; }
+      if (drawing) ctx.lineTo(X(x), Y(y)); else { ctx.moveTo(X(x), Y(y)); drawing = true; }
+    }
+    ctx.stroke();
+    if (good.length === 1) {  // a lone point has no line segment: draw a dot
+      ctx.fillStyle = s.color;
+      ctx.beginPath(); ctx.arc(X(good[0][0]), Y(good[0][1]), 3, 0, 2 * Math.PI); ctx.fill();
+    }
+  }
+  // legend
+  if (series.length > 1) {
+    let lx = pad.l;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    for (const s of series) {
+      ctx.fillStyle = s.color; ctx.fillRect(lx, 6, 10, 3);
+      ctx.fillStyle = textColor; ctx.fillText(s.label, lx + 14, 8);
+      lx += 14 + ctx.measureText(s.label).width + 16;
+    }
+  }
+}
+
+// --- live chart (status tab) -------------------------------------------------
+const LIVE_WINDOW_S = 120;
+const DRIVE_STALE_S = 3;  // older drive readings are not shown (poller stuck/backing off)
+const liveSamples = [];
+
+function freshDrive(st) {
+  const d = st.drive;
+  return d && d.age_s !== null && d.age_s !== undefined && d.age_s <= DRIVE_STALE_S ? d : null;
+}
+
+function pushLiveSample(st) {
+  const t = Date.now() / 1000;
+  const d = freshDrive(st);
+  liveSamples.push({
+    t,
+    ref: st.reference_frequency_hz ?? null,
+    out: d?.output_hz ?? null,
+    pressure: st.pressure_bar ?? null,
+    current: d?.current_a ?? null,
+  });
+  while (liveSamples.length && t - liveSamples[0].t > LIVE_WINDOW_S) liveSamples.shift();
+}
+
+function drawLiveCharts() {
+  if (!document.getElementById('tab-status').classList.contains('active')) return;
+  const now = Date.now() / 1000;
+  const pts = key => liveSamples.map(s => [s.t - now, s[key]]);
+  const opts = { xRange: [-LIVE_WINDOW_S, 0], xFmt: v => (Math.abs(v) < 1e-9 ? 'şimdi' : Math.round(v) + ' s') };
+  drawChart(document.getElementById('live-hz'), [
+    { label: 'Referans', color: CHART_COLORS.ref, points: pts('ref') },
+    { label: 'Çıkış (sürücü)', color: CHART_COLORS.out, points: pts('out') },
+  ], { ...opts, zero: true, minSpan: 10 });
+  drawChart(document.getElementById('live-pressure'),
+    [{ label: 'Basınç', color: CHART_COLORS.pressure, points: pts('pressure') }], { ...opts, minSpan: 5 });
+  drawChart(document.getElementById('live-current'),
+    [{ label: 'Akım', color: CHART_COLORS.current, points: pts('current') }], { ...opts, zero: true, minSpan: 10 });
+}
+
+// --- ride trace chart (rides tab) -------------------------------------------
+let currentTrace = null;
+
+function fmtTraceTime(epoch) {
+  return new Date(epoch * 1000).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+async function loadTraces() {
+  const sel = document.getElementById('trace-select');
+  let list = [];
+  try { list = (await getJSON('/data/traces')).traces || []; } catch (e) { list = []; }
+  const keep = sel.value;
+  sel.replaceChildren(...list.map(t => new Option(  // Option() escapes text
+    `${fmtTraceTime(Number(t.started))} — ${t.direction === 'up' ? '▲ Yukarı' : '▼ Aşağı'} — ${Number(t.duration_s).toFixed(1)} s`,
+    String(t.id))));
+  document.getElementById('trace-empty').style.display = list.length ? 'none' : 'block';
+  document.getElementById('trace-charts').style.display = list.length ? 'block' : 'none';
+  if (!list.length) return;
+  const id = list.some(t => t.id === keep) ? keep : list[0].id;
+  sel.value = id;
+  showTrace(id);
+}
+
+async function showTrace(id) {
+  let trace = null;
+  try {
+    const res = await (await postJSON('/data/traces/get', { id })).json();
+    trace = res.ok ? res.trace : null;
+  } catch (e) { trace = null; }
+  // A slower response for a previously selected ride must not win.
+  if (document.getElementById('trace-select').value !== id) return;
+  currentTrace = trace;
+  drawTraceCharts();
+}
+
+function drawTraceCharts() {
+  const note = document.getElementById('trace-note');
+  if (!currentTrace || !Array.isArray(currentTrace.columns) || !Array.isArray(currentTrace.samples)) {
+    note.textContent = 'Sefer verisi okunamadı.';
+    return;
+  }
+  const col = name => currentTrace.columns.indexOf(name);
+  const pts = name => currentTrace.samples.map(s => [s[0], s[col(name)]]);
+  const opts = { xFmt: v => Math.round(v * 10) / 10 + ' s' };
+  drawChart(document.getElementById('trace-hz'), [
+    { label: 'Referans', color: CHART_COLORS.ref, points: pts('reference_hz') },
+    { label: 'Çıkış (sürücü)', color: CHART_COLORS.out, points: pts('output_hz') },
+  ], { ...opts, zero: true, minSpan: 10 });
+  drawChart(document.getElementById('trace-pressure'),
+    [{ label: 'Basınç', color: CHART_COLORS.pressure, points: pts('pressure_bar') }], { ...opts, minSpan: 5 });
+  drawChart(document.getElementById('trace-current'),
+    [{ label: 'Akım', color: CHART_COLORS.current, points: pts('current_a') }], { ...opts, zero: true, minSpan: 10 });
+  const curr = currentTrace.samples.map(s => s[col('current_a')]).filter(v => v !== null);
+  const hz = currentTrace.samples.map(s => s[col('output_hz')]).filter(v => v !== null);
+  note.textContent = `${currentTrace.samples.length} örnek, ${currentTrace.duration_s.toFixed(1)} s`
+    + (hz.length ? ` · en yüksek çıkış ${Math.max(...hz).toFixed(1)} Hz` : '')
+    + (curr.length ? ` · en yüksek akım ${Math.max(...curr).toFixed(1)} A` : ' · sürücü değerleri yok');
+}
+
+window.addEventListener('resize', () => { drawLiveCharts(); if (currentTrace) drawTraceCharts(); });
+
+let jogTimer = null;
+let jogActiveDir = null;
+
+async function sendJog(direction) {
+  const hz = parseFloat(document.getElementById('jog_hz')?.value || '15') || 15;
+  const r = await postJSON('/data/jog', direction === 'stop' ? { direction: 'stop' } : { direction, hz });
+  let data = {};
+  try { data = await r.json(); } catch (_) {}
+  const el = document.getElementById('jog-status');
+  if (!r.ok || data.ok === false) {
+    if (el) el.textContent = data.error || `Hata (${r.status})`;
+    return false;
+  }
+  if (el) {
+    if (data.active) {
+      el.textContent = data.direction === 'up'
+        ? `YUKARI çalışıyor (${(data.hz ?? hz).toFixed(1)} Hz) — bırakınca durur`
+        : 'AŞAĞI çalışıyor (K2/K3) — bırakınca durur';
+    } else {
+      el.textContent = 'Durduruldu.';
+    }
+  }
+  return true;
+}
+
+function stopJog(sendStop = true) {
+  const wasActive = jogActiveDir !== null || jogTimer !== null;
+  if (jogTimer !== null) {
+    clearInterval(jogTimer);
+    jogTimer = null;
+  }
+  jogActiveDir = null;
+  if (sendStop && wasActive) {
+    sendJog('stop').catch(() => {});
+  }
+}
+
+async function startJog(direction) {
+  if (jogActiveDir === direction) return;
+  stopJog(false);
+  jogActiveDir = direction;
+  const ok = await sendJog(direction);
+  if (!ok || jogActiveDir !== direction) {
+    stopJog(false);
+    return;
+  }
+  jogTimer = setInterval(() => {
+    if (jogActiveDir === direction) {
+      sendJog(direction).then((stillOk) => { if (!stillOk) stopJog(true); }).catch(() => stopJog(true));
+    }
+  }, 250);
+}
+
+function bindJogButton(id, direction) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  btn.addEventListener('pointerdown', (e) => { e.preventDefault(); startJog(direction); });
+  btn.addEventListener('pointerup', () => stopJog(true));
+  btn.addEventListener('pointercancel', () => stopJog(true));
+  btn.addEventListener('pointerleave', () => { if (jogActiveDir === direction) stopJog(true); });
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
+bindJogButton('btn-jog-up', 'up');
+bindJogButton('btn-jog-down', 'down');
+window.addEventListener('blur', () => stopJog(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopJog(true); });
+
+async function refreshStatus() {
+  try {
+    const st = await getJSON('/status');
+    document.getElementById('st_pressure').innerHTML = (st.pressure_bar?.toFixed(2) ?? '—') + '<span class="unit">bar</span>';
+    document.getElementById('st_temperature').innerHTML = (st.temperature_c?.toFixed(1) ?? '—') + '<span class="unit">°C</span>';
+    document.getElementById('st_reffreq').innerHTML = (st.reference_frequency_hz?.toFixed(2) ?? '—') + '<span class="unit">Hz</span>';
+    const drv = freshDrive(st);
+    document.getElementById('st_outfreq').innerHTML = (drv?.output_hz?.toFixed(2) ?? '—') + '<span class="unit">Hz</span>';
+    document.getElementById('st_current').innerHTML = (drv?.current_a?.toFixed(1) ?? '—') + '<span class="unit">A</span>';
+    renderHome(st);
+    pushLiveSample(st);
+    drawLiveCharts();
+    renderSignals('sig-up', st.directions?.up);
+    renderSignals('sig-down', st.directions?.down);
+    const jogEl = document.getElementById('jog-status');
+    if (jogEl && st.jog && !jogActiveDir) {
+      if (st.jog.active) {
+        jogEl.textContent = st.jog.direction === 'up'
+          ? `YUKARI aktif (${(st.jog.hz ?? 0).toFixed(1)} Hz)`
+          : 'AŞAĞI aktif (valf bobinleri)';
+      } else if (st.jog.last_reason === 'timeout') {
+        jogEl.textContent = 'Bağlantı zaman aşımı (0.7 sn) — durduruldu.';
+      } else if (st.jog.last_reason === 'panel_active') {
+        jogEl.textContent = 'Pano sinyali algılandı — manuel sürüş kesildi.';
+      }
+    }
+    const hwBox = document.getElementById('hydraulic-warnings');
+    if (hwBox) {
+      const hw = st.hydraulic_warnings || [];
+      if (hw.length) {
+        hwBox.style.display = 'block';
+        hwBox.textContent = hw.map(w => w.message).join(' | ');
+      } else {
+        hwBox.style.display = 'none';
+      }
+    }
+
+    const list = document.getElementById('counters-list');
+    const counters = st.counters || [];
+    const nonzero = counters.filter(c => c.count > 0);
+    if (nonzero.length === 0) {
+      list.innerHTML = '<div class="all-clear">✓ Tüm sayaçlar temiz, aktif hata yok.</div>';
+    } else {
+      list.innerHTML = counters.map(c => {
+        const label = COUNTER_LABELS[c.id] || c.id;
+        return `<div class="counter-item ${c.count > 0 ? 'nonzero' : ''}"><span>${label}</span><span class="n">${c.count}</span></div>`;
+      }).join('');
+    }
+
+    const pillText = document.getElementById('hdr-pill-text');
+    const pill = document.getElementById('hdr-pill');
+    // Ride counters (up.*) and info.* are statistics, not warnings.
+    const warnings = nonzero.filter(c => c.id.startsWith('err.') || c.id.startsWith('warn.'));
+    if (warnings.length > 0 || st.pump_stop_active) {
+      pill.className = 'pill err';
+      pillText.textContent = (warnings.length + (st.pump_stop_active ? 1 : 0)) + ' aktif uyarı';
+    } else {
+      pill.className = 'pill ok';
+      pillText.textContent = 'çevrim içi';
+    }
+  } catch (e) {
+    const pill = document.getElementById('hdr-pill');
+    pill.className = 'pill err';
+    document.getElementById('hdr-pill-text').textContent = 'bağlantı yok';
+  }
+}
+
+async function clearCounters() {
+  try {
+    await postJSON('/data/status/clear', {});
+    showMsg('counters', true, 'Sayaçlar sıfırlandı.');
+    refreshStatus();
+  } catch (e) { showMsg('counters', false, 'Bağlantı hatası.'); }
+}
+
+async function loadRides() {
+  const data = await getJSON('/data/rides');
+  const tbody = document.querySelector('#rides-table tbody');
+  const rides = (data.rides || []).slice().reverse();
+  tbody.innerHTML = '';
+  document.getElementById('rides-empty').style.display = rides.length ? 'none' : 'block';
+  for (const r of rides) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.number}</td><td>${r.direction === 'up' ? '▲ Yukarı' : '▼ Aşağı'}</td><td>${r.duration_s.toFixed(1)}s</td><td>${r.norm_pressure_bar.toFixed(1)} bar</td><td>${r.temperature_c?.toFixed(1) ?? '-'}°C</td>`;
+    tbody.appendChild(tr);
+  }
+}
+
+async function clearRides() {
+  if (!confirm('Tüm sefer geçmişi silinecek. Emin misin?')) return;
+  await postJSON('/data/rides/clear', {});
+  loadRides();
+}
+
+async function loadShaft() {
+  let d;
+  try { d = await getJSON('/data/shaft'); }
+  catch (e) { document.getElementById('shaft-live').innerHTML = '<div class="empty-hint">Kuyu verisi okunamadı.</div>'; return; }
+  const live = document.getElementById('shaft-live');
+  if (!d.encoder_active) {
+    live.innerHTML = '<div style="font-size:.85rem;"><span class="badge off">Enkoder kapalı</span></div>';
+  } else {
+    const e = d.encoder;
+    const age = e.last_pulse_age_s === null ? 'hiç darbe yok' : e.last_pulse_age_s + ' sn önce';
+    live.innerHTML = `<div style="font-size:.85rem;"><span class="badge ok">Enkoder açık</span>
+      <div style="margin-top:.5rem;">Hız: <b>${e.speed_mps} m/s</b> · Konum (açılıştan beri): <b>${e.position_mm} mm</b> ·
+      Darbe: <b>${e.pulses}</b> · ${e.mm_per_pulse} mm/darbe · Son darbe: ${age}</div></div>`;
+  }
+  const fmt = v => v === null || v === undefined ? '—' : v;
+  const names = { up: 'Yukarı', down: 'Aşağı' };
+  let html = '';
+  for (const dir of ['up', 'down']) {
+    const x = d.directions[dir];
+    const learned = x.learned_slowdown_mm === null
+      ? `<span class="badge warn">öğreniliyor (${x.ride_count}/${d.settings.min_rides})</span>`
+      : `<span class="badge ok">en kısa yavaşlama ${x.learned_slowdown_mm} mm</span>`;
+    const rows = x.rides.slice().reverse().map(r => `<tr><td>${escapeHtml(r.time)}</td><td>${r.slowdown_mm}</td>
+      <td>${r.slowdown_s}</td><td>${fmt(r.creep_mm)}</td><td>${fmt(r.hold_mm)}</td><td>${fmt(r.overrun_mm)}</td><td>${r.v_high_mps}</td></tr>`).join('');
+    html += `<h3 style="margin:.8rem 0 .3rem;">${names[dir]} ${learned}</h3>` + (rows
+      ? `<div class="scroll-x"><table><thead><tr><th>Zaman</th><th>Yavaşlama (mm)</th><th>Süre (s)</th><th>Yavaş seyir (mm)</th><th>Tutma (mm)</th><th>Kayma (mm)</th><th>Hız (m/s)</th></tr></thead><tbody>${rows}</tbody></table></div>`
+      : '<div class="empty-hint">Henüz kayıt yok.</div>');
+  }
+  document.getElementById('shaft-learned').innerHTML = html;
+}
+
+async function resetShaft() {
+  if (!confirm('Öğrenilen tüm kuyu verisi silinsin mi? Mesafeye göre yavaşlama, yeniden öğrenene kadar devre dışı kalır.')) return;
+  await postJSON('/data/shaft/reset', {});
+  loadShaft();
+}
+
+async function loadModeTab() {
+  const cfg = await getJSON('/config');
+  const isLearning = cfg.mode && cfg.mode.value === 1;
+  const card = document.getElementById('learn-card');
+  if (!isLearning) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  try {
+    const m = await getJSON('/data/modes');
+    const runsDone = (m.learn || []).length;
+    const statusEl = document.getElementById('learn-status');
+    const suggEl = document.getElementById('learn-suggestion');
+    const badge = m.validLearn
+      ? '<span class="badge ok">Öğrenme aktif</span>'
+      : `<span class="badge warn">Yağ soğuk (&lt; ${m.minTemp}°C) — seferler sayılmıyor</span>`;
+    const learnedBadge = m.learned ? ' <span class="badge ok">Öneri hazır</span>' : '';
+    statusEl.innerHTML = `<div style="font-size:.85rem;">${badge}${learnedBadge}<div style="margin-top:.5rem; color:var(--text-dim);">Kaydedilen geçerli sefer sayısı: <b>${runsDone}</b></div></div>`;
+    if (m.suggestion) {
+      suggEl.innerHTML = `<div class="suggestion-box">
+        <div class="title">Öneri hazır</div>
+        <div>min_raise_bar: <b>${m.suggestion.min_raise_bar}</b>, min_drop_bar: <b>${m.suggestion.min_drop_bar}</b></div>
+        <div class="btnbar"><button class="action" onclick="applySuggestion()">Hız Eğrisine Uygula</button></div>
+      </div>`;
+    } else {
+      suggEl.innerHTML = '';
+    }
+  } catch (e) {
+    document.getElementById('learn-status').innerHTML = '<div class="empty-hint">Öğrenme verisi okunamadı.</div>';
+  }
+}
+
+async function applySuggestion() {
+  const res = await postJSON('/data/modes/apply_suggestion', {});
+  const j = await res.json();
+  if (j.ok) {
+    alert('Uygulandı: min_raise_bar=' + j.applied.min_raise_bar + ', min_drop_bar=' + j.applied.min_drop_bar);
+    loadAll();
+    loadModeTab();
+  } else {
+    alert('Hata: ' + (j.error || 'bilinmeyen'));
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+async function loadLogs() {
+  const box = document.getElementById('log-box');
+  try {
+    const data = await getJSON('/data/logs');
+    const lines = data.lines || [];
+    if (lines.length === 0) {
+      box.textContent = 'Henüz log kaydı yok.';
+      return;
+    }
+    const wasAtBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 20;
+    box.innerHTML = lines.map(l => {
+      const m = l.match(/\s(ERROR|WARNING|INFO|DEBUG)\s/);
+      const cls = m ? 'lvl-' + m[1] : '';
+      return `<div class="log-line ${cls}">${escapeHtml(l)}</div>`;
+    }).join('');
+    if (wasAtBottom) box.scrollTop = box.scrollHeight;
+  } catch (e) {
+    box.textContent = 'Log okunamadı (bağlantı hatası).';
+  }
+}
+
+let WIFI_POLL = null;
+
+async function loadWifi() {
+  try {
+    const d = await getJSON('/data/wifi');
+    const cur = d.connection
+      ? (d.hotspot ? 'Kendi yayını (ev40m)' : (d.ssid || d.connection)) + (d.ip ? '  ·  ' + d.ip : '')
+      : 'bağlı değil';
+    document.getElementById('wifi_current').value = cur;
+    document.getElementById('wifi_ssid_list').innerHTML =
+      (d.networks || []).map(n => `<option value="${escapeHtml(n.ssid)}">`).join('');
+    document.getElementById('wifi_networks').innerHTML = (d.networks || []).map(n =>
+      `<tr style="cursor:pointer" onclick="document.getElementById('wifi_ssid').value=this.dataset.ssid" data-ssid="${escapeHtml(n.ssid)}">` +
+      `<td>${escapeHtml(n.ssid)}</td><td style="text-align:center">${escapeHtml(n.security)}</td>` +
+      `<td style="text-align:center">%${n.signal}</td></tr>`).join('')
+      || '<tr><td colspan="3">Ağ görünmüyor (kart taramayı Wi-Fi servisi üzerinden yapar).</td></tr>';
+    const box = document.getElementById('wifi-log');
+    box.innerHTML = (d.log || []).map(l => `<div class="log-line">${escapeHtml(l)}</div>`).join('') || 'Henüz kayıt yok.';
+    box.scrollTop = box.scrollHeight;
+    const r = d.request;
+    if (r && r.id && r.id === sessionStorage.getItem('ev40_wifi_req')) {
+      const done = r.state === 'ok' || r.state === 'failed';
+      showMsg('wifi', r.state !== 'failed', `${r.ssid || ''}: ${r.message || r.state}`);
+      if (done && WIFI_POLL) { clearInterval(WIFI_POLL); WIFI_POLL = null; sessionStorage.removeItem('ev40_wifi_req'); }
+    }
+  } catch (e) {
+    showMsg('wifi', false, 'Kartla bağlantı yok (ağ değişiyor olabilir, birazdan yenileyin).');
+  }
+}
+
+async function connectWifi() {
+  const ssid = document.getElementById('wifi_ssid').value.trim();
+  const password = document.getElementById('wifi_password').value;
+  if (!ssid) { showMsg('wifi', false, 'Ağ adı girin.'); return; }
+  if (!confirm(`Kart "${ssid}" ağına bağlanacak ve şu anki ağdan ayrılacak. Devam edilsin mi?`)) return;
+  try {
+    const res = await postJSON('/data/wifi/connect', { ssid, password });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.ok) { showMsg('wifi', false, 'Gönderilmedi: ' + (j.error || res.status)); return; }
+    sessionStorage.setItem('ev40_wifi_req', j.id);
+    document.getElementById('wifi_password').value = '';
+    showMsg('wifi', true, 'İstek gönderildi, kart bağlanıyor…');
+    if (WIFI_POLL) clearInterval(WIFI_POLL);
+    WIFI_POLL = setInterval(loadWifi, 2000);
+  } catch (e) { showMsg('wifi', false, 'Bağlantı hatası.'); }
+}
+
+async function downloadLogs() {
+  try {
+    const d = await getJSON('/data/logs_full');
+    const text = '=== app.log ===\n' + (d.app || []).join('\n') +
+                 '\n\n=== wifi.log ===\n' + (d.wifi || []).join('\n') + '\n';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    a.download = 'ev40_log_' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } catch (e) { alert('Loglar alınamadı.'); }
+}
+
+loadAll();
+refreshStatus();
+setExpert(expertOn());
+showTab('home');
+setInterval(() => { if (CURRENT_TAB === 'status' || CURRENT_TAB === 'home') refreshStatus(); }, 1000);
+setInterval(() => { if (CURRENT_TAB === 'io') refreshIo(); }, 1000);
+setInterval(refreshStatus, 5000); // keep header pill fresh even off the status tab
+setInterval(() => {
+  const active = document.getElementById('tab-logs').classList.contains('active');
+  const auto = document.getElementById('logs-autorefresh').checked;
+  if (active && auto) loadLogs();
+}, 3000);
+</script>
+</body>
+</html>

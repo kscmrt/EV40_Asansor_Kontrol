@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>EV40-PRO Y18 — Hidrolik Asansör Kontrol Kartı Kullanma Kılavuzu</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 14mm 16mm 14mm;
+  }
+  :root {
+    --navy: #0f2744;
+    --blue: #1d5fa7;
+    --slate: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --bg-soft: #f8fafc;
+    --warn-bg: #fffbeb;
+    --warn-bd: #d97706;
+    --danger-bg: #fef2f2;
+    --danger-bd: #dc2626;
+    --ok-bg: #f0fdf4;
+    --ok-bd: #16a34a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #1e293b;
+    font-size: 9.5pt;
+    line-height: 1.45;
+    margin: 0;
+    padding: 0;
+  }
+  h1, h2, h3, h4 { color: var(--navy); margin-top: 0; }
+  h1 { font-size: 22pt; letter-spacing: -0.3px; }
+  h2 {
+    font-size: 13.5pt;
+    border-bottom: 2px solid var(--blue);
+    padding-bottom: 4px;
+    margin: 16px 0 10px 0;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 10.5pt;
+    color: var(--blue);
+    margin: 12px 0 6px 0;
+    page-break-after: avoid;
+  }
+  p { margin: 5px 0 8px 0; }
+  ul, ol { margin: 4px 0 8px 18px; padding: 0; }
+  li { margin-bottom: 3px; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #eef2f7;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 8.8pt;
+  }
+  .page-break { page-break-before: always; }
+  .cover {
+    border: 1px solid var(--border);
+    border-top: 6px solid var(--navy);
+    padding: 18px 20px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border-radius: 4px;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--navy);
+    color: #fff;
+    font-weight: 700;
+    font-size: 8.5pt;
+    padding: 3px 9px;
+    border-radius: 3px;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+  .subtitle { font-size: 11.5pt; color: var(--slate); margin-bottom: 12px; }
+  .hero-img {
+    width: 100%;
+    max-height: 82mm;
+    object-fit: contain;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: #fff;
+    margin: 8px 0 12px 0;
+  }
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .spec-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--blue);
+    padding: 6px 8px;
+    border-radius: 3px;
+  }
+  .spec-box .k { font-size: 7.5pt; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .spec-box .v { font-size: 9.5pt; font-weight: 700; color: var(--navy); margin-top: 2px; }
+  .box {
+    padding: 8px 11px;
+    border-radius: 4px;
+    margin: 8px 0;
+    page-break-inside: avoid;
+  }
+  .box.warn { background: var(--warn-bg); border-left: 4px solid var(--warn-bd); }
+  .box.danger { background: var(--danger-bg); border-left: 4px solid var(--danger-bd); }
+  .box.ok { background: var(--ok-bg); border-left: 4px solid var(--ok-bd); }
+  .box.info { background: var(--bg-soft); border-left: 4px solid var(--blue); }
+  .box strong.title { display: block; margin-bottom: 3px; color: var(--navy); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6px 0 10px 0;
+    font-size: 8.4pt;
+    page-break-inside: avoid;
+  }
+  th {
+    background: var(--navy);
+    color: #fff;
+    text-align: left;
+    padding: 5px 7px;
+    font-weight: 600;
+  }
+  td {
+    border: 1px solid var(--border);
+    padding: 4px 7px;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .img-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 8px 0;
+  }
+  .fig {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px;
+    background: #fff;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+  .fig img {
+    width: 100%;
+    max-height: 68mm;
+    object-fit: contain;
+  }
+  .fig .cap {
+    font-size: 8pt;
+    color: var(--slate);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  .svg-wrap {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px;
+    background: #fff;
+    margin: 8px 0 12px 0;
+    page-break-inside: avoid;
+  }
+  .svg-wrap svg { width: 100%; height: auto; display: block; }
+  .svg-cap { font-size: 8.2pt; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .footer-note {
+    margin-top: 12px;
+    font-size: 8pt;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 5px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== KAPAK ==================== -->
+<div class="cover">
+  <div class="badge">EV40-PRO · REVİZYON Y18 · TEKNİK VE MONTAJ KILAVUZU</div>
+  <h1>EV40 Hidrolik Asansör Kontrol Kartı</h1>
+  <div class="subtitle">
+    İnvertörlü (VVVF) ve Oransal/ON-OFF Valf Bloklu Hidrolik Asansörler İçin Akıllı Kontrol, Basınç/Sıcaklık/Debi İzleme ve Uzaktan Servis Kartı
+  </div>
+
+  <img class="hero-img" src="pcb/out/3d/kart_izometrik.png" alt="EV40-PRO Y18 3B Görünüm">
+
+  <div class="spec-grid">
+    <div class="spec-box"><div class="k">Kart Beslemesi (J10)</div><div class="v">24 V DC (±%15, ~10 W)</div></div>
+    <div class="spec-box"><div class="k">Bobin Besleme (J20)</div><div class="v">24–230 V AC/DC (F5 5A)</div></div>
+    <div class="spec-box"><div class="k">Kumanda Girişleri</div><div class="v">6× 24–230 V AC/DC İzole</div></div>
+    <div class="spec-box"><div class="k">Valf &amp; Röle Çıkışları</div><div class="v">6× 6 A Röle + 2× PWM 24 V</div></div>
+    <div class="spec-box"><div class="k">Sürücü Arayüzü (SG)</div><div class="v">RS-485 + 0–10V + 4×DO + 3×DI</div></div>
+    <div class="spec-box"><div class="k">Sensör &amp; Debimetre</div><div class="v">2× 4–20 mA, DS18B20, A/B Pulse</div></div>
+    <div class="spec-box"><div class="k">Haberleşme &amp; Servis</div><div class="v">CAN-Bus, Wi-Fi AP/Hotspot, OLED</div></div>
+    <div class="spec-box"><div class="k">Kart Ölçüsü &amp; Katman</div><div class="v">200 × 115 mm · 4 Katman</div></div>
+  </div>
+</div>
+
+<div class="box info" style="margin-top:10px;">
+  <strong class="title">Desteklenen Sistemler (Y18 Evrensel Mimari)</strong>
+  EV40-PRO Y18; <b>Blain EV40 / EV4 / SEV</b>, <b>GMV NGV A3 / 3010</b>, <b>Bucher iValve / LRV-1 / VF-LRV</b>, <b>Algi / Kleemann / OmarLift</b> hidrolik blokları ve <b>Yaskawa (GA700, L1000H)</b>, <b>ABB</b>, <b>Delta</b>, <b>Danfoss</b> vb. frekans invertörleriyle çalışacak şekilde tasarlanmıştır.
+</div>
+
+<!-- ==================== BÖLÜM 1: GÜVENLİK ==================== -->
+<h2>1. Elektriksel Güvenlik ve Montaj Kuralları</h2>
+
+<div class="box danger">
+  <strong class="title">TEHLİKE — YÜKSEK GERİLİM VE EN 81-20 EMNİYET ZİNCİRİ</strong>
+  <ul>
+    <li>Kart üzerinde <b>230 V AC</b> şebeke gerilimi taşıyan röle kontakları (<code>J4–J9, J20</code>) ve kumanda girişleri (<code>J2, J3, J21</code>) bulunur. Enerji varken klemenslere dokunmayın; pano içi montajda <b>IP20 dokunma koruma kapağı</b> kullanın.</li>
+    <li><b>Emniyet Zinciri Kuralı (EN 81-20):</b> Bu kart asansörün kapı/acil stop emniyet devresinin yerine geçmez. <b><code>J20 (BOBİN BESLEME)</code></b> girişini mutlaka panodaki <b>emniyet devresi çıkışından</b> alın; böylece kapı açıldığında veya acil stopta valf bobinlerinin enerjisi fiziksel olarak kesilir.</li>
+    <li><b>İki Ayrı Besleme Zorunluluğu:</b> Kartın kendi <b><code>J10 (24 VDC)</code></b> beslemesi emniyet devresi <b>öncesinden (7/24 sürekli)</b> beslenmelidir. Panoda 24 V DC yoksa DIN rayına <b>MeanWell HDR-30-24 (30 W)</b> güç kaynağı takın.</li>
+  </ul>
+</div>
+
+<div class="box warn">
+  <strong class="title">Kritik Mekanik ve İzolasyon Uyarıları</strong>
+  <ul>
+    <li><b>Pi Zero 2 W Montajı:</b> Kartın alt yüzüne takılan Raspberry Pi Zero 2 W mutlaka <b>naylon M2.5 vida ve aralayıcı</b> (<code>H5–H8</code>) ile sabitlenmelidir; metal vida şebeke hattına kısa devre veya izolasyon ihlali oluşturabilir.</li>
+    <li><b>Yüksek Gerilim Yalıtım Bariyeri:</b> Kartın sol üst bölgesi (<code>J11, J17</code>) sürücü tarafına (<code>SG</code>) <code>2,5 kV</code> izoledir; üst röle şeridi ile düşük voltaj lojik tarafı arasında IEC 60664-1 uyumlu <b>5,0 mm</b> bakır boşluğu korunmuştur.</li>
+    <li><b>110 V DC / 180 V DC Bobinler:</b> Yüksek gerilimli DC bobinlerde röle kontak ömrünü uzatmak için bobin uçlarına pano/valf tarafında ters paralel <b>1N4007</b> söndürme diyotu bağlanması tavsiye edilir (AC yükler için kartta <code>RV1–RV6</code> S07K275 varistörleri takılıdır).</li>
+  </ul>
+</div>
+
+<!-- ==================== BÖLÜM 2: KART GÖRSELLERİ ==================== -->
+<div class="page-break"></div>
+<h2>2. Kart Yerleşimi ve 3B Görünümler (Y18)</h2>
+
+<div class="img-grid">
+  <div class="fig">
+    <img src="pcb/out/kart_ust.png" alt="Üst Görünüm">
+    <div class="cap">Şekil 2.1 — Üst Yüz (Tüm Klemensler, Röleler, LED'ler ve DIP Anahtarlar)</div>
+  </div>
+  <div class="fig">
+    <img src="pcb/out/kart_alt.png" alt="Alt Görünüm">
+    <div class="cap">Şekil 2.2 — Alt Yüz (Pi Zero 2 W Soketi, Yönlendirme ve Hızlı Başvuru Tablosu)</div>
+  </div>
+  <div class="fig">
+    <img src="pcb/out/3d/kart_izometrik2.png" alt="3B Arka Açı">
+    <div class="cap">Şekil 2.3 — 3B İzometrik Görünüm (Sağ Kenar: J10, J22 PWM, J23 CAN-Bus)</div>
+  </div>
+  <div class="fig">
+    <img src="pcb/out/3d/kart_yan.png" alt="Yan Profil">
+    <div class="cap">Şekil 2.4 — Ön/Yan Profil (Klemens Yüksekliği ve Alt Yüzde Pi Zero 2 W)</div>
+  </div>
+</div>
+
+<!-- ==================== BÖLÜM 3: KLEMENS TABLOLARI ==================== -->
+<h2>3. Klemens ve Pin Bağlantı Tabloları</h2>
+
+<h3>3.1 Güç, Bobin Besleme ve Röle Çıkışları (Üst &amp; Sağ Kenar)</h3>
+<table>
+  <thead><tr><th>Klemens</th><th>Başlık (Kart Üstü)</th><th>Tip</th><th>Pin Sırası ve İşlevi</th><th>Kapasite / Not</th></tr></thead>
+  <tbody>
+    <tr><td><code>J10</code></td><td>BESLEME 24VDC</td><td>5.08 mm 2P</td><td><code>1: 0V</code> · <code>2: +24V</code></td><td>Sürekli 24 V DC girişi (F1 2A sigorta, ters polarite korumalı)</td></tr>
+    <tr><td><code>J20</code></td><td>J20 BOBİN</td><td>5.08 mm 2P</td><td><code>1: +/L</code> · <code>2: -/N</code></td><td>Panodaki emniyet devresi çıkışından gelen 24–230 V AC/DC bobin beslemesi (F5 5A)</td></tr>
+    <tr><td><code>J4</code></td><td>J4 VALF1/A3</td><td>5.08 mm 2P</td><td><code>1: ÇIK</code> · <code>2: -/N</code></td><td>K1 (GPIO19): Yukarı Valf / A3 / Emniyet Valfi (2 kablolu direkt bağlantı)</td></tr>
+    <tr><td><code>J5</code></td><td>J5 AŞAĞI 1</td><td>5.08 mm 2P</td><td><code>1: ÇIK</code> · <code>2: -/N</code></td><td>K2 (GPIO18): Aşağı Hızlı bobini (2 kablolu direkt bağlantı)</td></tr>
+    <tr><td><code>J6</code></td><td>J6 AŞAĞI 2</td><td>5.08 mm 2P</td><td><code>1: ÇIK</code> · <code>2: -/N</code></td><td>K3 (GPIO12): Aşağı Yavaş bobini (2 kablolu direkt bağlantı)</td></tr>
+    <tr><td><code>J7</code></td><td>J7 ALARM 1</td><td>5.08 mm 3P</td><td><code>1: C</code> · <code>2: NO</code> · <code>3: NC</code></td><td>K4 (GPIO20): Bağımsız kuru kontak (6 A / 250 V AC) — Programlanabilir (Ç1)</td></tr>
+    <tr><td><code>J8</code></td><td>J8 ALARM 2</td><td>5.08 mm 3P</td><td><code>1: C</code> · <code>2: NO</code> · <code>3: NC</code></td><td>K5 (GPIO21): Bağımsız kuru kontak (6 A / 250 V AC) — Programlanabilir (Ç2)</td></tr>
+    <tr><td><code>J9</code></td><td>J9 YEDEK</td><td>5.08 mm 3P</td><td><code>1: C</code> · <code>2: NO</code> · <code>3: NC</code></td><td>K6 (GPIO13): Bağımsız kuru kontak (6 A / 250 V AC) — Programlanabilir (Ç3)</td></tr>
+    <tr><td><code>J22</code></td><td>PWM VALF 24V</td><td>5.08 mm 4P</td><td><code>1: +24</code> · <code>2: P1-</code> · <code>3: +24</code> · <code>4: P2-</code></td><td>2× Oransal PWM bobin çıkışı (24 V DC / 2,5 A, F6 5A, PCA9685 0x40)</td></tr>
+    <tr><td><code>J23</code></td><td>CAN-BUS</td><td>3.81 mm 3P</td><td><code>1: H</code> · <code>2: L</code> · <code>3: GND</code></td><td>CANopen Lift (CiA 417) haberleşme (MCP2515 + TJA1051T/3, 120 Ω dahil)</td></tr>
+  </tbody>
+</table>
+
+<h3>3.2 Kumanda Girişleri, Sürücü Arayüzü ve Sensörler (Alt &amp; Sol Kenar)</h3>
+<table>
+  <thead><tr><th>Klemens</th><th>Başlık (Kart Üstü)</th><th>Tip</th><th>Pin Sırası ve İşlevi</th><th>Açıklama</th></tr></thead>
+  <tbody>
+    <tr><td><code>J2</code></td><td>J2 YUKARI</td><td>5.08 mm 4P</td><td><code>A+ | A- | B+ | B-</code></td><td>24–230 V AC/DC izole: A = Yukarı Yavaş (GPIO27), B = Yukarı Hızlı (GPIO22)</td></tr>
+    <tr><td><code>J3</code></td><td>J3 AŞAĞI</td><td>5.08 mm 4P</td><td><code>C+ | C- | D+ | D-</code></td><td>24–230 V AC/DC izole: C = Aşağı Hızlı (GPIO23), D = Aşağı Yavaş (GPIO24)</td></tr>
+    <tr><td><code>J21</code></td><td>J21 REV/G1</td><td>5.08 mm 4P</td><td><code>I+ | I- | G1+ | G1-</code></td><td>24–230 V AC/DC izole: I = Revizyon (GPIO17), G1 = Programlanabilir (GPIO16)</td></tr>
+    <tr><td><code>J11</code></td><td>MODBUS RS485</td><td>3.81 mm 3P</td><td><code>1: A+</code> · <code>2: B-</code> · <code>3: SG</code></td><td>2,5 kV yalıtımlı RS-485 (Yaskawa/ABB/Delta Modbus)</td></tr>
+    <tr><td><code>J17</code></td><td>SÜRÜCÜ ANALOG</td><td>3.81 mm 5P</td><td><code>AO | SG | AI1 | AI2 | SG</code></td><td>Yalıtımlı 0–10 V çıkış (AO) + 2× analog giriş (0–10 V veya 0–20 mA)</td></tr>
+    <tr><td><code>J15</code></td><td>SÜRÜCÜ KOMUT</td><td>3.81 mm 8P</td><td><code>Ç4± | Ç5± | Ç6± | Ç7±</code></td><td>4× PhotoMOS kuru kontak (60 V 0,5 A AC/DC) — RUN, RST, DO3, DO4</td></tr>
+    <tr><td><code>J16</code></td><td>SÜRÜCÜ DURUM</td><td>3.81 mm 8P</td><td><code>+24V | 0V | G2± | G3± | G4±</code></td><td>3× 24 V DC giriş (Arıza, Hazır, A3 İzleme / Yağ Seviye) + 24 V besleme</td></tr>
+    <tr><td><code>J14</code></td><td>YAĞ SICAKLIK</td><td>3.81 mm 3P</td><td><code>1: 3V3</code> · <code>2: DAT</code> · <code>3: 0V</code></td><td>DS18B20 3 telli dijital yağ sıcaklık sensörü (GPIO4)</td></tr>
+    <tr><td><code>J18</code></td><td>ENKODER/DEBİ</td><td>3.81 mm 4P</td><td><code>1: +24</code> · <code>2: A</code> · <code>3: B</code> · <code>4: 0V</code></td><td>24 V HTL çift kanallı hızlı opto (GPIO7 &amp; GPIO5): Enkoder veya A/B Debimetre</td></tr>
+    <tr><td><code>J13</code></td><td>YEDEK 4-20mA</td><td>3.81 mm 3P</td><td><code>1: +24V</code> · <code>2: SIG</code> · <code>3: 0V</code></td><td>4–20 mA Debimetre, 2. Basınç Sensörü veya 4–20 mA Sıcaklık (ADC CH1)</td></tr>
+    <tr><td><code>J12</code></td><td>BASINÇ 4-20mA</td><td>3.81 mm 3P</td><td><code>1: +24V</code> · <code>2: SIG</code> · <code>3: 0V</code></td><td>Ana Sistem Basınç Sensörü 0–100 bar 4–20 mA (ADC CH0, F2 PTC korumalı)</td></tr>
+    <tr><td><code>J19</code></td><td>OLED I2C</td><td>2.54 mm 4P</td><td><code>1: G</code> · <code>2: 3V</code> · <code>3: SC</code> · <code>4: SD</code></td><td>0,96" SSD1306 I2C OLED ekran başlığı (<code>0x3C</code>)</td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== BÖLÜM 4: VEKTÖREL BAĞLANTI DİYAGRAMLARI ==================== -->
+<div class="page-break"></div>
+<h2>4. Saha Bağlantı Şemaları</h2>
+
+<div class="svg-wrap">
+  <div class="svg-cap">Şema 4.1 — Güç Beslemesi (J10), Emniyet Devresi Üzerinden Ortak Bobin Beslemesi (J20) ve Valf Çıkışları (J4–J6)</div>
+  <svg viewBox="0 0 820 230" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+    <rect x="0" y="0" width="820" height="230" fill="#f8fafc" rx="6"/>
+    <!-- Sürekli 24V -->
+    <rect x="15" y="18" width="185" height="68" fill="#eff6ff" stroke="#1d5fa7" stroke-width="1.5" rx="5"/>
+    <text x="107" y="36" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f2744">Sürekli 24 V DC Kaynak</text>
+    <text x="107" y="52" text-anchor="middle" font-size="9.5" fill="#334155">Pano 24 V veya MeanWell</text>
+    <text x="107" y="66" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d5fa7">HDR-30-24 (30 W)</text>
+    <line x1="200" y1="52" x2="260" y2="52" stroke="#1d5fa7" stroke-width="2.5"/>
+    <rect x="260" y="26" width="145" height="52" fill="#fff" stroke="#0f2744" stroke-width="1.8" rx="4"/>
+    <text x="332" y="47" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f2744">KART: J10 (24 VDC)</text>
+    <text x="332" y="63" text-anchor="middle" font-size="9" fill="#475569">+24V | 0V (F1 2A) → Pi/Lojik</text>
+
+    <!-- Emniyet devresi -> J20 -->
+    <rect x="15" y="110" width="185" height="95" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" rx="5"/>
+    <text x="107" y="130" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#991b1b">Pano Emniyet Devresi Çıkışı</text>
+    <text x="107" y="147" text-anchor="middle" font-size="9" fill="#334155">Kapılar + Acil Stop + Limitler</text>
+    <text x="107" y="164" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#dc2626">24 / 48 / 110 / 180 VDC</text>
+    <text x="107" y="179" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#dc2626">veya 110 / 230 VAC</text>
+    <line x1="200" y1="157" x2="260" y2="157" stroke="#dc2626" stroke-width="2.5"/>
+
+    <rect x="260" y="116" width="160" height="84" fill="#fff" stroke="#dc2626" stroke-width="1.8" rx="4"/>
+    <text x="340" y="137" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f2744">KART: J20 (BOBİN BES)</text>
+    <text x="340" y="153" text-anchor="middle" font-size="9" fill="#334155">+/L ve -/N Girişi</text>
+    <rect x="285" y="162" width="110" height="26" fill="#fffbeb" stroke="#d97706" rx="3"/>
+    <text x="340" y="179" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#92400e">F5 (5 A / 250 V TR5)</text>
+
+    <!-- K1, K2, K3 -->
+    <line x1="420" y1="157" x2="470" y2="157" stroke="#dc2626" stroke-width="2.5"/>
+    <line x1="470" y1="55" x2="470" y2="195" stroke="#dc2626" stroke-width="2"/>
+    <line x1="470" y1="55" x2="500" y2="55" stroke="#dc2626" stroke-width="2"/>
+    <line x1="470" y1="125" x2="500" y2="125" stroke="#dc2626" stroke-width="2"/>
+    <line x1="470" y1="195" x2="500" y2="195" stroke="#dc2626" stroke-width="2"/>
+
+    <rect x="500" y="28" width="135" height="50" fill="#fff" stroke="#0f2744" stroke-width="1.5" rx="4"/>
+    <text x="567" y="48" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f2744">J4 (K1: VALF1 / A3)</text>
+    <text x="567" y="64" text-anchor="middle" font-size="9" fill="#334155">ÇIK | -/N (2 Kablo)</text>
+
+    <rect x="500" y="98" width="135" height="50" fill="#fff" stroke="#0f2744" stroke-width="1.5" rx="4"/>
+    <text x="567" y="118" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f2744">J5 (K2: AŞAĞI 1)</text>
+    <text x="567" y="134" text-anchor="middle" font-size="9" fill="#334155">ÇIK | -/N (2 Kablo)</text>
+
+    <rect x="500" y="168" width="135" height="50" fill="#fff" stroke="#0f2744" stroke-width="1.5" rx="4"/>
+    <text x="567" y="188" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f2744">J6 (K3: AŞAĞI 2)</text>
+    <text x="567" y="204" text-anchor="middle" font-size="9" fill="#334155">ÇIK | -/N (2 Kablo)</text>
+
+    <line x1="635" y1="53" x2="675" y2="53" stroke="#334155" stroke-width="2"/>
+    <line x1="635" y1="123" x2="675" y2="123" stroke="#334155" stroke-width="2"/>
+    <line x1="635" y1="193" x2="675" y2="193" stroke="#334155" stroke-width="2"/>
+
+    <rect x="675" y="32" width="130" height="42" fill="#f0fdf4" stroke="#16a34a" rx="4"/>
+    <text x="740" y="50" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#166534">Yukarı / A3 Bobini</text>
+    <text x="740" y="64" text-anchor="middle" font-size="8.5" fill="#334155">(110/180VDC: +1N4007)</text>
+
+    <rect x="675" y="102" width="130" height="42" fill="#f0fdf4" stroke="#16a34a" rx="4"/>
+    <text x="740" y="120" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#166534">Aşağı Hızlı Bobini</text>
+    <text x="740" y="134" text-anchor="middle" font-size="8.5" fill="#334155">Direkt J5'e bağlanır</text>
+
+    <rect x="675" y="172" width="130" height="42" fill="#f0fdf4" stroke="#16a34a" rx="4"/>
+    <text x="740" y="190" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#166534">Aşağı Yavaş Bobini</text>
+    <text x="740" y="204" text-anchor="middle" font-size="8.5" fill="#334155">Direkt J6'ya bağlanır</text>
+  </svg>
+</div>
+
+<div class="svg-wrap">
+  <div class="svg-cap">Şema 4.2 — Frekans İnvertörü (VFD) Bağlantısı: Yalıtımlı RS-485, Analog 0–10 V, Kuru Kontak ve 24 V Durum</div>
+  <svg viewBox="0 0 820 185" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+    <rect x="0" y="0" width="820" height="185" fill="#f8fafc" rx="6"/>
+    <rect x="15" y="15" width="230" height="155" fill="#fff" stroke="#0f2744" stroke-width="1.8" rx="5"/>
+    <text x="130" y="34" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f2744">EV40-PRO SÜRÜCÜ TARAFI</text>
+    <text x="30" y="58" font-size="9.5" font-weight="bold" fill="#1d5fa7">J11 MODBUS RS-485: A+ | B- | SG</text>
+    <text x="30" y="84" font-size="9.5" font-weight="bold" fill="#1d5fa7">J17 ANALOG: AO (0-10V) | AI1 | AI2 | SG</text>
+    <text x="30" y="112" font-size="9.5" font-weight="bold" fill="#0f766e">J15 KOMUT (Kuru): Ç4 RUN | Ç5 RST</text>
+    <text x="30" y="138" font-size="9.5" font-weight="bold" fill="#9333ea">J16 DURUM (24V): G2 Hata | G3 Hazır</text>
+    <text x="30" y="158" font-size="8.5" fill="#64748b">SW_DRV: 1=120Ω, 2-3=BIAS, 4-5=AI mA</text>
+
+    <!-- Oklar -->
+    <line x1="245" y1="54" x2="535" y2="54" stroke="#1d5fa7" stroke-width="2"/>
+    <text x="390" y="48" text-anchor="middle" font-size="8.5" fill="#1d5fa7">Yaskawa GA700/L1000H: D+ / D- / IG (19200 bps)</text>
+    <line x1="245" y1="80" x2="535" y2="80" stroke="#1d5fa7" stroke-width="2" stroke-dasharray="5,3"/>
+    <text x="390" y="74" text-anchor="middle" font-size="8.5" fill="#1d5fa7">Klemens modu: AO → A1 (Hız) · AI1 ← FM/AM</text>
+    <line x1="245" y1="108" x2="535" y2="108" stroke="#0f766e" stroke-width="2"/>
+    <text x="390" y="102" text-anchor="middle" font-size="8.5" fill="#0f766e">Ç4 → S1 (İleri Çalıştır) · Ç5 → S3 (Arıza Reset)</text>
+    <line x1="245" y1="134" x2="535" y2="134" stroke="#9333ea" stroke-width="2"/>
+    <text x="390" y="128" text-anchor="middle" font-size="8.5" fill="#9333ea">Sürücü Rölesi (MA/MB) → +24V / G2 Arıza</text>
+
+    <rect x="535" y="15" width="270" height="155" fill="#eff6ff" stroke="#1d5fa7" stroke-width="1.8" rx="5"/>
+    <text x="670" y="36" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f2744">FREKANS İNVERTÖRÜ (VFD)</text>
+    <text x="670" y="56" text-anchor="middle" font-size="9.5" fill="#334155">Yaskawa GA700 / L1000H (Modbus)</text>
+    <text x="670" y="74" text-anchor="middle" font-size="9.5" fill="#334155">veya ABB / Delta / Danfoss (Klemens)</text>
+    <rect x="555" y="90" width="230" height="64" fill="#fff" stroke="#cbd5e1" rx="4"/>
+    <text x="670" y="108" text-anchor="middle" font-size="9" font-weight="bold" fill="#0f2744">Önerilen Modbus Ayarı (Yaskawa)</text>
+    <text x="670" y="124" text-anchor="middle" font-size="8.5" fill="#334155">b1-01=2, b1-02=2 (Referans/Run: Modbus)</text>
+    <text x="670" y="139" text-anchor="middle" font-size="8.5" fill="#334155">H5-01=1F, H5-02=4 (19200), H5-03=0 (8N1)</text>
+  </svg>
+</div>
+
+<div class="svg-wrap">
+  <div class="svg-cap">Şema 4.3 — Sensör ve Y18 Genişleme Bağlantıları (Basınç, Yağ Sıcaklığı, Debimetre/Enkoder, PWM Valf, CAN-Bus)</div>
+  <svg viewBox="0 0 820 175" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+    <rect x="0" y="0" width="820" height="175" fill="#f8fafc" rx="6"/>
+    <!-- 6 kutu -->
+    <rect x="12" y="15" width="126" height="145" fill="#fff" stroke="#0f2744" rx="4"/>
+    <text x="75" y="33" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#0f2744">J12 BASINÇ</text>
+    <text x="75" y="52" text-anchor="middle" font-size="8.5" fill="#334155">4–20 mA (0-100 bar)</text>
+    <text x="75" y="70" text-anchor="middle" font-size="8.5" fill="#1d5fa7">+24V → Sensör (+)</text>
+    <text x="75" y="86" text-anchor="middle" font-size="8.5" fill="#1d5fa7">SIG ← Sensör (-)</text>
+    <text x="75" y="105" text-anchor="middle" font-size="8" fill="#64748b">2 telli döngü</text>
+
+    <rect x="146" y="15" width="126" height="145" fill="#fff" stroke="#0f2744" rx="4"/>
+    <text x="209" y="33" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#0f2744">J13 YEDEK mA</text>
+    <text x="209" y="52" text-anchor="middle" font-size="8.5" fill="#334155">Seçilebilir (Web UI):</text>
+    <text x="209" y="70" text-anchor="middle" font-size="8.5" fill="#1d5fa7">• 4–20 mA Debimetre</text>
+    <text x="209" y="86" text-anchor="middle" font-size="8.5" fill="#1d5fa7">• 2. Basınç Sensörü</text>
+    <text x="209" y="102" text-anchor="middle" font-size="8.5" fill="#1d5fa7">• 4–20 mA Sıcaklık</text>
+
+    <rect x="280" y="15" width="126" height="145" fill="#fff" stroke="#0f2744" rx="4"/>
+    <text x="343" y="33" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#0f2744">J14 SICAKLIK</text>
+    <text x="343" y="52" text-anchor="middle" font-size="8.5" fill="#334155">DS18B20 (1-Wire)</text>
+    <text x="343" y="70" text-anchor="middle" font-size="8.5" fill="#dc2626">3V3: Kırmızı</text>
+    <text x="343" y="86" text-anchor="middle" font-size="8.5" fill="#d97706">DAT: Sarı / Beyaz</text>
+    <text x="343" y="102" text-anchor="middle" font-size="8.5" fill="#334155">0V: Siyah</text>
+
+    <rect x="414" y="15" width="126" height="145" fill="#fff" stroke="#1d5fa7" stroke-width="1.6" rx="4"/>
+    <text x="477" y="33" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d5fa7">J18 ENKODER/DEBİ</text>
+    <text x="477" y="52" text-anchor="middle" font-size="8.5" fill="#334155">24V HTL (A/B Hızlı)</text>
+    <text x="477" y="70" text-anchor="middle" font-size="8.5" fill="#1d5fa7">• Kuyu Enkoderi</text>
+    <text x="477" y="86" text-anchor="middle" font-size="8.5" fill="#1d5fa7">• Pulse Debimetre (A)</text>
+    <text x="477" y="102" text-anchor="middle" font-size="8.5" fill="#1d5fa7">• A/B Debimetre</text>
+    <text x="477" y="118" text-anchor="middle" font-size="8" fill="#64748b">(Kracht / VSE / Algi)</text>
+
+    <rect x="548" y="15" width="126" height="145" fill="#fff" stroke="#16a34a" stroke-width="1.6" rx="4"/>
+    <text x="611" y="33" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#166534">J22 PWM VALF</text>
+    <text x="611" y="52" text-anchor="middle" font-size="8.5" fill="#334155">2× 24V DC / 2.5A</text>
+    <text x="611" y="70" text-anchor="middle" font-size="8.5" fill="#166534">+24 | P1- → Bobin 1</text>
+    <text x="611" y="86" text-anchor="middle" font-size="8.5" fill="#166534">+24 | P2- → Bobin 2</text>
+    <text x="611" y="105" text-anchor="middle" font-size="8" fill="#64748b">Bucher LRV / Blain SEV</text>
+    <text x="611" y="120" text-anchor="middle" font-size="8" fill="#64748b">F6 (5A) korumalı</text>
+
+    <rect x="682" y="15" width="126" height="145" fill="#fff" stroke="#9333ea" stroke-width="1.6" rx="4"/>
+    <text x="745" y="33" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#6b21a8">J23 CAN-BUS</text>
+    <text x="745" y="52" text-anchor="middle" font-size="8.5" fill="#334155">CANopen Lift (CiA 417)</text>
+    <text x="745" y="70" text-anchor="middle" font-size="8.5" fill="#6b21a8">H: CAN_H</text>
+    <text x="745" y="86" text-anchor="middle" font-size="8.5" fill="#6b21a8">L: CAN_L</text>
+    <text x="745" y="102" text-anchor="middle" font-size="8.5" fill="#334155">GND: Referans</text>
+    <text x="745" y="120" text-anchor="middle" font-size="8" fill="#64748b">120 Ω sonlandırma dahil</text>
+  </svg>
+</div>
+
+<!-- ==================== BÖLÜM 5: DIP ANAHTARLAR, LED KODLARI VE OLED ==================== -->
+<div class="page-break"></div>
+<h2>5. DIP Anahtarlar, LED Hata Kodları ve OLED Ekran</h2>
+
+<h3>5.1 DIP Anahtar Yapılandırması</h3>
+<table>
+  <thead><tr><th>Anahtar</th><th>Konum / Pin</th><th>ON Durumu</th><th>OFF Durumu</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="4"><code>SW_DRV</code><br>(5'li DIP, Sol Üst)</td><td><b>1 (120R)</b></td><td>RS-485 hattına <code>120 Ω</code> sonlandırma direnci bağlar (hat sonu ise ON).</td><td>Sonlandırma kapalı.</td></tr>
+    <tr><td><b>2 &amp; 3 (BIAS)</b></td><td>RS-485 A/B hattını <code>680 Ω</code> ile kutuplar (parazitsiz boşta durum).</td><td>Bias kapalı (sürücü kendi bias veriyorsa).</td></tr>
+    <tr><td><b>4 (mA1)</b></td><td><code>AI1</code> girişini <code>499 Ω</code> şönt ile <b>0–20 mA</b> moduna alır.</td><td><b>0–10 V</b> gerilim modu (varsayılan).</td></tr>
+    <tr><td><b>5 (mA2)</b></td><td><code>AI2</code> girişini <code>499 Ω</code> şönt ile <b>0–20 mA</b> moduna alır.</td><td><b>0–10 V</b> gerilim modu (varsayılan).</td></tr>
+    <tr><td rowspan="2"><code>SW_CFG</code><br>(2'li DIP, Alt Orta)</td><td><b>1 (AP)</b></td><td>Pi üzerinde <code>ev40-ap</code> Wi-Fi erişim noktası yayınını açar.</td><td>AP yayını kapalı.</td></tr>
+    <tr><td><b>2 (TEL)</b></td><td>Teknisyen telefonu hotspotuna (<code>12345678</code> / kayıtlı ağ) bağlanır ve Tailscale açar.</td><td>Telefon Wi-Fi bağlantısı kesilir.</td></tr>
+  </tbody>
+</table>
+
+<h3>5.2 Kırmızı Hata LED'i (<code>LED_ERR</code>) Yanıp Sönme Kodları</h3>
+<p>Kartın üzerinde arıza anında telefona bağlanmadan teşhis yapılabilmesi için kırmızı LED belirli sayıda yanıp söner ve kısa duraklar:</p>
+<table>
+  <thead><tr><th>Flaş Sayısı</th><th>Anlamı</th><th>Kontrol Edilecek Yer</th></tr></thead>
+  <tbody>
+    <tr><td><b>Sürekli Sönük</b></td><td>Sistem normal (<code>LED_OK</code> yeşil yanıyor).</td><td>—</td></tr>
+    <tr><td><b>1 Flaş</b></td><td>Yağ sıcaklık sensörü (<code>DS18B20</code>) okunamıyor.</td><td><code>J14</code> kablosunu ve 3V3/DAT/0V sıralamasını kontrol edin.</td></tr>
+    <tr><td><b>2 Flaş</b></td><td>Basınç sensörü (<code>4–20 mA</code>) veya pompa basınç/keçe kaçağı uyarısı.</td><td><code>J12</code> klemensini, <code>F2</code> PTC'yi ve hidrolik valf/pompa basıncını kontrol edin.</td></tr>
+    <tr><td><b>3 Flaş</b></td><td>VFD sürücü arızası veya RS-485 Modbus haberleşme kopukluğu.</td><td><code>J11 (A+/B-/SG)</code>, <code>SW_DRV 1–3</code> ve sürücü ekranındaki hata kodunu kontrol edin.</td></tr>
+    <tr><td><b>4 Flaş</b></td><td>Düşük 24 V besleme gerilimi (&lt; 20 V).</td><td><code>J10</code> besleme kaynağını ve yük altındaki voltajı ölçün.</td></tr>
+    <tr><td><b>5 Flaş</b></td><td>Kritik sistem / kumanda kilidi arızası (örn. açılışta aktif yön veya pompa durdurma).</td><td><code>J2/J3/J21</code> girişlerini ve <code>G1–G4</code> koruma kontaklarını kontrol edin.</td></tr>
+  </tbody>
+</table>
+
+<p><b>OLED Ekran (<code>J19</code>):</b> 0,96" I2C ekran takıldığında anlık frekans (<code>Hz</code>), sistem basıncı (<code>bar</code>), yağ sıcaklığı (<code>°C</code>), yön (<code>YUKARI / AŞAĞI / DUR</code>) ve aktif uyarı kodu sahada doğrudan okunur.</p>
+
+<!-- ==================== BÖLÜM 6: WEB ARAYÜZÜ VE DEVREYE ALMA ==================== -->
+<h2>6. Web Arayüzü, Devreye Alma ve Uzaktan Servis</h2>
+
+<ol>
+  <li><b>Bağlantı:</b> <code>SW_CFG-1 (AP)</code> anahtarını <b>ON</b> yapın. Telefon veya bilgisayardan <code>ev40-ap</code> ağına bağlanın ve tarayıcıdan <code>http://192.168.4.1:8080</code> adresini açın.</li>
+  <li><b>Valf Bloğu Seçimi (Giriş / Çıkış Sekmesi):</b>
+    <ul>
+      <li><b>GMV / Blain / Bucher:</b> Yukarı yönde <code>K1 (J4)</code> aktif edilir.</li>
+      <li><b>EV40 (Yukarı Valf Yok):</b> Yukarı yönde yalnızca VFD sürülür, <code>K1</code> çekmez.</li>
+      <li><b>A3 / Emniyet Valfi:</b> <code>K1</code> veya programlanabilir <code>K4–K6</code> rölelerinden biri <i>A3 / Emniyet valfi</i> olarak atanabilir.</li>
+    </ul>
+  </li>
+  <li><b>Sensör &amp; Genişleme Ayarları (Y18):</b> Aynı sekmeden <code>J13</code> (4–20 mA Debimetre / 2. Basınç), <code>J18</code> (Kuyu Enkoderi / Tek veya Çift Kanallı A-B Debimetre), <code>J22</code> PWM frekansı (50–1500 Hz) ve <code>J23</code> CAN-Bus bit hızı (125/250/500 kbps) ayarlanır.</li>
+  <li><b>Manuel Sürüş (Bas-Bırak — Durum Sekmesi):</b> Pano sinyali yokken kabini test etmek için <b>▲ YUKARI (Basılı Tut)</b> veya <b>▼ AŞAĞI (Basılı Tut)</b> butonları kullanılır. Parmak çekildiğinde veya Wi-Fi koptuğunda <b>0,70 saniye</b> içinde otomatik durur.</li>
+  <li><b>Uzaktan Erişim (Tailscale):</b> Teknisyen telefonundan hotspot açıp <code>SW_CFG-2 (TEL)</code> anahtarını <b>ON</b> yaptığında kart otomatik bağlanır ve Tailscale üzerinden uzaktan izleme/parametre ayarı yapılabilir.</li>
+  <li><b>Tek Tıkla Teşhis Paketi &amp; SD Koruması:</b> <i>Durum</i> sekmesindeki <b>Teşhis Paketi İndir (.zip)</b> butonu tüm ayar, seyir, alarm ve logları tek dosyada indirir. <code>pi_kurulum/KURULUM.md</code> adımlarındaki <code>overlayroot</code> ile Pi elektrik kesintilerine karşı salt-okunur korunur.</li>
+</ol>
+
+<!-- ==================== BÖLÜM 7: SİGORTALAR, ARIZA TEŞHİS VE MEKANİK ==================== -->
+<div class="page-break"></div>
+<h2>7. Sigortalar, Arıza Teşhis ve Mekanik Bilgiler</h2>
+
+<h3>7.1 Kart Üzerindeki Sigortalar</h3>
+<table>
+  <thead><tr><th>Referans</th><th>Tip / Değer</th><th>Koruduğu Devre</th></tr></thead>
+  <tbody>
+    <tr><td><code>F1</code></td><td>2 A / 250 V (5×20 mm Cam)</td><td>Kart ana 24 V DC besleme girişi (<code>J10</code>)</td></tr>
+    <tr><td><code>F5</code></td><td>5 A / 250 V Gecikmeli (TR5)</td><td>Ortak valf bobin beslemesi (<code>J20 → J4, J5, J6</code>; 3× 1,1 A yük için)</td></tr>
+    <tr><td><code>F6</code></td><td>5 A / 250 V Gecikmeli (TR5)</td><td>24 V Oransal PWM valf çıkışları (<code>J22</code>)</td></tr>
+    <tr><td><code>F2</code></td><td>50 mA PTC (Kendini Sıfırlayan)</td><td>4–20 mA basınç/debimetre döngü beslemesi (<code>J12, J13</code>)</td></tr>
+    <tr><td><code>F3</code></td><td>200 mA PTC (Kendini Sıfırlayan)</td><td><code>J16</code> +24 V durum girişleri besleme çıkışı</td></tr>
+    <tr><td><code>F4</code></td><td>200 mA PTC (Kendini Sıfırlayan)</td><td><code>J18</code> +24 V enkoder / pulse debimetre besleme çıkışı</td></tr>
+  </tbody>
+</table>
+
+<h3>7.2 Hızlı Arıza Teşhis Tablosu</h3>
+<table>
+  <thead><tr><th>Belirti</th><th>Olası Neden</th><th>Çözüm</th></tr></thead>
+  <tbody>
+    <tr><td>Aşağı komutta röle çekiyor ama valf açmıyor</td><td><code>J20</code> üzerinde bobin beslemesi yok veya <code>F5</code> atmış</td><td>Pano emniyet devresi çıkışını ve <code>F5 (5 A)</code> sigortasını kontrol edin.</td></tr>
+    <tr><td>Yukarı yönde pompa dönüyor ama basınç yükselmiyor</td><td>Motor ters dönüyor, yağ az veya baypas valfi açık</td><td><code>pump_no_pressure</code> uyarısını ve motor faz sırasını kontrol edin.</td></tr>
+    <tr><td>RS-485 haberleşme yok (3 flaş)</td><td><code>A+/B-</code> ters veya baudrate/sonlandırma uyumsuz</td><td><code>J11</code> A+/B- uçlarını ve sürücü <code>H5-01..03</code> ayarlarını kontrol edin.</td></tr>
+    <tr><td>Bas-Bırak Manuel Sürüş çalışmıyor</td><td>Panodan aktif yön sinyali geliyor</td><td><code>J2/J3/J21</code> giriş LED'lerinin sönük olduğunu doğrulayın.</td></tr>
+  </tbody>
+</table>
+
+<h3>7.3 Mekanik Ölçüler</h3>
+<ul>
+  <li><b>Kart Dış Ölçüsü:</b> <code>200,0 × 115,0 mm</code> (4 katman FR-4, <code>1,6 mm</code> kalınlık).</li>
+  <li><b>Köşe Montaj Delikleri (<code>H1–H4</code>):</b> M3 (<code>Ø 3,2 mm</code>), kenarlardan <code>5,0 mm</code> içeride: <code>(5, 5)</code>, <code>(195, 5)</code>, <code>(5, 110)</code>, <code>(195, 110)</code>.</li>
+  <li><b>Pi Zero 2 W Delikleri (<code>H5–H8</code>):</b> M2.5 (<code>Ø 2,7 mm</code>) — <b>yalnızca naylon vida/aralayıcı</b> kullanın.</li>
+</ul>
+
+<div class="footer-note">
+  EV40-PRO Y18 Teknik ve Montaj Kılavuzu · DRC: 0 hata, 0 bağlantısız · JLCPCB 90 BOM satırı / 262 parça · 2026-12-16
+</div>
+
+</body>
+</html>
