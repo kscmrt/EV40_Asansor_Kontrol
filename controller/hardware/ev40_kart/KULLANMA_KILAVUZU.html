@@ -201,8 +201,8 @@
 </div>
 
 <div class="box info" style="margin-top:10px;">
-  <strong class="title">Desteklenen Sistemler (Y18 Evrensel Mimari)</strong>
-  EV40-PRO Y18; <b>Blain EV40 / EV4 / SEV</b>, <b>GMV NGV A3 / 3010</b>, <b>Bucher iValve / LRV-1 / VF-LRV</b>, <b>Algi / Kleemann / OmarLift</b> hidrolik blokları ve <b>Yaskawa (GA700, L1000H)</b>, <b>ABB</b>, <b>Delta</b>, <b>Danfoss</b> vb. frekans invertörleriyle çalışacak şekilde tasarlanmıştır.
+  <strong class="title">Desteklenen Sistemler (Y19 Evrensel Mimari)</strong>
+  EV40-PRO Y19; <b>Blain EV40 / EV4 / SEV</b>, <b>GMV NGV A3 / 3010</b>, <b>Bucher iValve / LRV-1 / VF-LRV</b>, <b>Moris / Algi / Kleemann / OmarLift</b> hidrolik blokları ve <b>Yaskawa (GA700, L1000H)</b>, <b>ABB</b>, <b>Delta</b>, <b>Danfoss</b> vb. frekans invertörleriyle çalışacak şekilde tasarlanmıştır.
 </div>
 
 <!-- ==================== BÖLÜM 1: GÜVENLİK ==================== -->
@@ -488,11 +488,34 @@
     </ul>
   </li>
   <li><b>Sensör Sıfır Kalibrasyonu (Zero-Point) &amp; SIU-1 İzleme (Y19):</b> Durum sekmesinden kabin dururken tek tıkla basınç sensörü sıfır noktası kalibre edilir. Sistem; hedef–gerçek sapma (<code>SIU-1</code>), 24 V besleme düşüşü (<code>V24_MON</code>) ve kart içi sıcaklık (<code>&gt;= 70 °C</code>) alarmlarını otomatik üretir.</li>
-  <li><b>Sensör &amp; Genişleme Ayarları (Y18):</b> Aynı sekmeden <code>J13</code> (4–20 mA Debimetre / 2. Basınç), <code>J18</code> (Kuyu Enkoderi / Tek veya Çift Kanallı A-B Debimetre), <code>J22</code> PWM frekansı (50–1500 Hz) ve <code>J23</code> CAN-Bus bit hızı (125/250/500 kbps) ayarlanır.</li>
+  <li><b>Sensör &amp; Genişleme Ayarları (Y18/Y19):</b> Aynı sekmeden <code>J13</code> (4–20 mA Debimetre / 2. Basınç), <code>J18</code> (Kuyu Enkoderi / Tek veya Çift Kanallı A-B Debimetre), <code>J22</code> PWM frekansı (50–1500 Hz), <code>J24</code> (Hall / 0–10 V valf geri beslemesi) ve <code>J23</code> CAN-Bus bit hızı (125/250/500 kbps) ayarlanır.</li>
   <li><b>Manuel Sürüş (Bas-Bırak — Durum Sekmesi):</b> Pano sinyali yokken kabini test etmek için <b>▲ YUKARI (Basılı Tut)</b> veya <b>▼ AŞAĞI (Basılı Tut)</b> butonları kullanılır. Parmak çekildiğinde veya Wi-Fi koptuğunda <b>0,70 saniye</b> içinde otomatik durur.</li>
   <li><b>Uzaktan Erişim (Tailscale):</b> Teknisyen telefonundan hotspot açıp <code>SW_CFG-2 (TEL)</code> anahtarını <b>ON</b> yaptığında kart otomatik bağlanır ve Tailscale üzerinden uzaktan izleme/parametre ayarı yapılabilir.</li>
   <li><b>Tek Tıkla Teşhis Paketi &amp; SD Koruması:</b> <i>Durum</i> sekmesindeki <b>Teşhis Paketi İndir (.zip)</b> butonu tüm ayar, seyir, alarm ve logları tek dosyada indirir. <code>pi_kurulum/KURULUM.md</code> adımlarındaki <code>overlayroot</code> ile Pi elektrik kesintilerine karşı salt-okunur korunur.</li>
 </ol>
+
+<h3>6.1 Bucher DELCON (NTA-1/2 · 300-I-9010270) → EV40-PRO Y19 Dönüşüm Tablosu</h3>
+<p>Sahada arızalı bir <b>Bucher DELCON + NTA-1/NTA-2</b> kontrol ünitesi yerine <b>EV40-PRO Y19</b> takılırken mevcut pano ve LRV-1 / VF-LRV valf bağlantıları aşağıdaki tabloya göre birebir aktarılır:</p>
+<table>
+  <thead><tr><th>DELCON / NTA-1/2 Ucu</th><th>Görevi</th><th>EV40-PRO Y19 Klemensi</th><th>Not / Ayar</th></tr></thead>
+  <tbody>
+    <tr><td><code>K1</code></td><td>Yukarı Hızlı (Nominal Hız)</td><td><code>J2</code> (<code>B+ / B-</code>)</td><td>24–230 V AC/DC evrensel giriş</td></tr>
+    <tr><td><code>K2</code></td><td>Yukarı Yavaş (Kat Yaklaşma)</td><td><code>J2</code> (<code>A+ / A-</code>)</td><td>24–230 V AC/DC evrensel giriş</td></tr>
+    <tr><td><code>K3</code></td><td>Aşağı Hızlı (Nominal Hız)</td><td><code>J3</code> (<code>C+ / C-</code>)</td><td>24–230 V AC/DC evrensel giriş</td></tr>
+    <tr><td><code>K4</code></td><td>Aşağı Yavaş (Kat Yaklaşma)</td><td><code>J3</code> (<code>D+ / D-</code>)</td><td>24–230 V AC/DC evrensel giriş</td></tr>
+    <tr><td><code>K5</code></td><td>Revizyon / Düşük Hız</td><td><code>J21</code> (<code>I+ / I-</code>)</td><td>24–230 V AC/DC evrensel giriş</td></tr>
+    <tr><td><code>K6–K8</code></td><td>Kısa Kat Ara Hızı</td><td><code>J21</code> (<code>G1+ / G1-</code>) veya <code>J16</code></td><td>Web arayüzünden işlev atanabilir</td></tr>
+    <tr><td>Oransal Bobinler (Yukarı / Aşağı)</td><td>2× PWM Oransal Sürüş</td><td><code>J22</code> (<code>+24 / P1-</code> ve <code>+24 / P2-</code>)</td><td><code>F6 (5 A)</code> korumalı, <code>INA180A1</code> bobin akımı izlemeli</td></tr>
+    <tr><td><code>IWK-1</code> (Valf Sensörü)</td><td>Hall / 0–10 V Sürgü Geri Besleme</td><td><code>J24</code> (<code>1:+5V · 2:SIG · 3:0V</code>)</td><td><code>U17 (ADS1115 0x49)</code> 16-bit okuma</td></tr>
+    <tr><td><code>18–17a</code> (NO) / <code>18–17b</code> (NC)</td><td>Arıza / SIU İzleme Rölesi</td><td><code>J7</code> (<code>ALARM 1: C / NO / NC</code>) veya <code>J8</code></td><td>Pano emniyet/arıza devresine kuru kontak</td></tr>
+    <tr><td><code>NTA-1/2</code> Güç Çıkışı</td><td>24 V DC Kontrol Beslemesi</td><td><code>J10</code> (<code>+24V / 0V</code>)</td><td><code>F1 (2 A)</code> korumalı; ayrı 24 V DC 15 W kaynak veya pano 24 V hattı</td></tr>
+    <tr><td><code>WinDelta32</code> / El Terminali</td><td>Parametre &amp; Teşhis</td><td>Web Arayüzü (<code>ev40-ap</code>)</td><td><i>Valf Kütüphanesi → Bucher LRV</i> seçin, <code>SIU-1</code> izleme ve Zero-Point aktif olur</td></tr>
+  </tbody>
+</table>
+<div class="box">
+  <strong class="title">Dönüşüm Sonrası İlk Devreye Alma Notu</strong>
+  Bağlantılar tamamlandıktan sonra Web arayüzünde <b>Valf Kütüphanesi</b>'nden <code>Bucher LRV</code> profilini seçin, kabin dururken <i>Durum</i> sekmesinden <b>Sensör Sıfır Kalibrasyonu (Zero-Point)</b> yapın ve ilk hareketi <b>Bas-Bırak Manuel Sürüş</b> ile doğrulayın.
+</div>
 
 <!-- ==================== BÖLÜM 7: SİGORTALAR, ARIZA TEŞHİS VE MEKANİK ==================== -->
 <div class="page-break"></div>
