@@ -6,6 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from ev40ctl.config import Config
+from ev40ctl.control.diagnostics import HydraulicHealthMonitor
 from ev40ctl.control.io_functions import INPUT_FUNCTIONS, IoFunctions
 
 
@@ -47,3 +48,29 @@ def test_io_a3_monitor_and_oil_level():
     snap = eng.snapshot()
     assert snap["a3_monitor_active"] is True
     assert snap["oil_level_low"] is True
+
+
+def test_siu1_tracking_deviation_and_board_overtemp():
+    mon = HydraulicHealthMonitor()
+    # Up travel at 20 Hz, drive output stuck at 5 Hz -> SIU-1 after 3.0 s
+    mon.update(0.0, True, False, 20.0, 10.0, out_hz=5.0, board_temp_c=45.0)
+    assert all(w["code"] != "tracking_deviation" for w in mon.warnings)
+    w = mon.update(3.5, True, False, 20.0, 10.0, out_hz=5.0, board_temp_c=72.0)
+    codes = {x["code"] for x in w}
+    assert "tracking_deviation" in codes
+    assert "board_overtemp" in codes
+
+    # Clear when idle & cooled
+    w2 = mon.update(5.0, False, False, 0.0, 10.0, out_hz=0.0, board_temp_c=60.0)
+    assert w2 == []
+
+
+def test_zero_point_drift_and_calibration():
+    mon = HydraulicHealthMonitor()
+    assert mon.calibrate_zero(12.0) == 12.0
+    # Drift > 1.5 bar while idle -> zero_point_drift
+    w = mon.update(1.0, False, False, 0.0, 14.0)
+    assert any(x["code"] == "zero_point_drift" for x in w)
+    # Re-calibrate clears warning
+    mon.calibrate_zero(14.0)
+    assert all(x["code"] != "zero_point_drift" for x in mon.warnings)

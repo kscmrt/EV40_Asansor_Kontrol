@@ -1,0 +1,2 @@
+LCSC numarası atanmamış parçalar (JLC BOM ekranında elle seçin):
+

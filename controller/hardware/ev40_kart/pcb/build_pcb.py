@@ -168,6 +168,8 @@ def write_rules():
         "(A.memberOfFootprint('R_CS*') && B.memberOfFootprint('R_CS*'))\"))\n"
         '(rule "tssop24_exit"\n  (constraint clearance (min 0.15mm))\n'
         "  (condition \"A.memberOfFootprint('U13') || B.memberOfFootprint('U13')\"))\n"
+        '(rule "msop10_exit"\n  (constraint clearance (min 0.15mm))\n'
+        "  (condition \"A.memberOfFootprint('U17') || B.memberOfFootprint('U17')\"))\n"
         # En sonda: aynı anda birden çok kural eşleşirse sonuncusu geçerlidir.
         f'(rule "sebeke_230V"\n  (constraint clearance (min {HV_CLEARANCE_MM}mm))\n'
         "  (condition \"(A.NetClass == 'Input' || A.NetClass == 'Contact') && "
@@ -435,6 +437,7 @@ TERMINAL_LABELS = {
     "J18": ("ENKODER/DEBI", {"1": "+24", "2": "A", "3": "B", "4": "0V"}),
     "J22": ("PWM VALF 24V", {"1": "+24", "2": "P1-", "3": "+24", "4": "P2-"}),
     "J23": ("CAN-BUS", {"1": "H", "2": "L", "3": "GND"}),
+    "J24": ("HALL / 0-10V FB", {"1": "+5V", "2": "SIG", "3": "0V"}),
     "J2": ("J2 YUKARI (24-230V)",
            {"1": "A+", "2": "A-", "3": "B+", "4": "B-"}),
     "J3": ("J3 ASAGI (24-230V)",
@@ -488,7 +491,7 @@ def label_terminals(board, fps):
                 pin_sz = 0.72
             elif ref in ("J2", "J3", "J21"):
                 pin_sz = 0.78
-            elif ref in RELAY_TITLES or ref in ("J20", "J11", "J10", "J14", "J18", "J12", "J13", "J22", "J23"):
+            elif ref in RELAY_TITLES or ref in ("J20", "J11", "J10", "J14", "J18", "J12", "J13", "J22", "J23", "J24"):
                 pin_sz = 0.85
             else:
                 pin_sz = 0.95
@@ -521,7 +524,7 @@ def label_terminals(board, fps):
 
     # Arka yüz (B.SilkS) saha hızlı başvuru tablosu
     back_legend = [
-        "EV40 HIDROLIK ASANSOR KARTI - Y17",
+        "EV40 HIDROLIK ASANSOR KARTI - Y19",
         f"J2: {TERMINAL_LABELS['J2'][0]}  |  J3: {TERMINAL_LABELS['J3'][0]}",
         f"J21: {TERMINAL_LABELS['J21'][0]}  |  J20: BOBIN BES 24-230V (F5 5A)",
         "J16: HT=Hata  HZ=Hazir  ST=STO",
@@ -770,10 +773,11 @@ def main():
     place_edge_terminal(fps["J20"], "J20", "top", 60.1)
     for ch, _g, _n, term in nl.OUTPUTS:
         place_edge_terminal(fps[term], term, "top", RELAY_XS[ch])
-    # sağ: 24 V girişi + PWM + CAN-Bus
+    # sağ: 24 V girişi + PWM + CAN-Bus + Hall/0-10V
     place_edge_terminal(fps["J10"], "J10", "right", 28)
-    place_edge_terminal(fps["J22"], "J22", "right", 56)
-    place_edge_terminal(fps["J23"], "J23", "right", 86)
+    place_edge_terminal(fps["J22"], "J22", "right", 50)
+    place_edge_terminal(fps["J23"], "J23", "right", 72.5)
+    place_edge_terminal(fps["J24"], "J24", "right", 90.5)
     # sol: sürücü komut kontakları; alt: durum girişleri, kumanda girişleri, sensörler
     place_edge_terminal(fps["J15"], "J15", "left", 69.8)
     place_edge_terminal(fps["J16"], "J16", "bottom", 25)
@@ -865,20 +869,24 @@ def main():
     place_near(fps["SW_DRV"], "SW_DRV", 10, 17, rots=(0,))
     _b_drv = bbox(fps["SW_DRV"])
     placed.append(("SW_DRV_etiket", (_b_drv[2], _b_drv[1] - 0.3, _b_drv[2] + 4.4, _b_drv[3] + 0.3)))
-    place_near(fps["U_EN"], "U_EN", 180, 34, rots=(0, 90))   # enkoder/debimetre A
-    place_near(fps["U_EN2"], "U_EN2", 188, 34, rots=(0, 90)) # enkoder/debimetre B
-    # Y18: 2x Oransal PWM (U14, F6, Q_PWM1/2, D_PWM1/2) ve CAN-Bus (U15, Y2, U16)
-    place_near(fps["F6"], "F6", 184, 18, rots=(0, 90))
-    place_near(fps["U14"], "U14", 175, 52, rots=(0, 90))
-    place_near(fps["Q_PWM1"], "Q_PWM1", 184, 47, rots=(0, 90))
-    place_near(fps["D_PWM1"], "D_PWM1", 184, 54, rots=(0, 90))
-    place_near(fps["Q_PWM2"], "Q_PWM2", 184, 62, rots=(0, 90))
-    place_near(fps["D_PWM2"], "D_PWM2", 184, 69, rots=(0, 90))
-    place_near(fps["U15"], "U15", 174, 82, rots=(0, 90))
-    place_near(fps["Y2"], "Y2", 174, 93, rots=(0, 90))
-    place_near(fps["U16"], "U16", 184, 84, rots=(0, 90))
-    place_near(fps["R_CAN"], "R_CAN", 184, 92, rots=(0, 90))
-    place_near(fps["D_CAN"], "D_CAN", 184, 97, rots=(0, 90))
+    place_near(fps["U_EN"], "U_EN", 174, 24, rots=(0, 90))   # enkoder/debimetre A
+    place_near(fps["U_EN2"], "U_EN2", 174, 33, rots=(0, 90)) # enkoder/debimetre B
+    # Y18/Y19: CAN-Bus (U15, Y2, U16) + 2x Oransal PWM (F6, U14, Q_PWM1/2, D_PWM1/2)
+    place_near(fps["F6"], "F6", 184, 14, rots=(0, 90))
+    place_near(fps["U15"], "U15", 172, 85, rots=(0, 90))
+    place_near(fps["Y2"], "Y2", 172, 95, rots=(0, 90))
+    place_near(fps["U16"], "U16", 163, 76, rots=(0, 90))
+    place_near(fps["R_CAN"], "R_CAN", 163, 83, rots=(0, 90))
+    place_near(fps["D_CAN"], "D_CAN", 163, 88, rots=(0, 90))
+    place_near(fps["U14"], "U14", 171, 71, rots=(0, 90))
+    place_near(fps["Q_PWM1"], "Q_PWM1", 172, 43, rots=(0, 90))
+    place_near(fps["D_PWM1"], "D_PWM1", 172, 51, rots=(0, 90))
+    place_near(fps["Q_PWM2"], "Q_PWM2", 154, 93, rots=(0, 90))
+    place_near(fps["D_PWM2"], "D_PWM2", 148, 93, rots=(0, 90))
+    # Y19: 16-bit ADC (U17) + 2x INA180A1 akım sensörü (U_IS1/2)
+    place_near(fps["U17"], "U17", 162, 94, rots=(0, 90))
+    place_near(fps["U_IS1"], "U_IS1", 165, 43, rots=(0, 90))
+    place_near(fps["U_IS2"], "U_IS2", 142, 93, rots=(0, 90))
     # yalıtımlı taraf
     for ref, (x, y) in {"U7": (34, 20), "U8": (30, 38), "U11": (24, 26), "U10": (34, 30),
                         "U12": (14, 34)}.items():
@@ -928,9 +936,14 @@ def main():
         "R_EN2": (188, 39), "D_EN2": (185, 39),
         "R_EP2": (191, 34), "C_EN2": (191, 31),
         "C21": (171, 52),
-        "R_PG1": (180, 47), "R_PDM1": (180, 50), "R_LPWM1": (188, 47), "LED_PWM1": (188, 50),
-        "R_PG2": (180, 62), "R_PDM2": (180, 65), "R_LPWM2": (188, 62), "LED_PWM2": (188, 65),
-        "C22": (171, 91), "C23": (171, 95), "C24": (171, 82), "C25": (188, 86),
+        "R_PG1": (170, 40), "R_PDM1": (174, 40), "R_LPWM1": (166, 49), "LED_PWM1": (166, 52),
+        "R_PG2": (154, 88), "R_PDM2": (158, 88), "R_LPWM2": (157, 47), "LED_PWM2": (161, 47),
+        "C22": (171, 91), "C23": (171, 95), "C24": (179, 82), "C25": (158, 72),
+        "R_IS1": (175, 48), "C_IS1": (165, 39),
+        "R_IS2": (161, 61), "C_IS2": (158, 64),
+        "D_HALL": (181, 37), "R_HH": (178, 37), "R_HL": (178, 40), "C_HALL": (184, 37),
+        "R_VMH": (181, 21), "R_VML": (181, 24), "C_VM": (126, 46),
+        "C26": (126, 50),
     })
     for b_ in range(1, 5):
         y = 56.0 + (b_ - 1) * 6.8
@@ -950,7 +963,7 @@ def main():
         place_near(fp, ref, *anchors[ref])
 
     # ---- SMD dizgi fiducials (F.Cu, 3 köşe)
-    for idx, (fx, fy) in enumerate(((31, 93), (166, 98), (166, 45)), 1):
+    for idx, (fx, fy) in enumerate(((31, 93), (120, 96), (166, 45)), 1):
         fid = pcbnew.FootprintLoad(os.path.join(FPDIR, "Fiducial.pretty"), "Fiducial_1mm_Mask2mm")
         fid.SetReference(f"FID{idx}")
         fid.SetValue("Fiducial")

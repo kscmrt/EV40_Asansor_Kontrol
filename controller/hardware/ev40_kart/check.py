@@ -33,7 +33,7 @@ for net, pins in sorted(nets.items()):
 #    (sözlük yapısı bunu zaten engeller); bir parçanın iki pini aynı güç
 #    netine bağlıysa yalnızca izin verilen parçalarda olmalı.
 POWER = {"GND", "3V3", "5V", "V24", "VREF33", "V24_LOOP", "SG", "V5I", "V12I", "V5REF", "V24_OUT", "V24_ENC", "V24_PWM"}
-ALLOWED_MULTI = {"J1", "U2", "U6", "U3", "U1", "U10", "U11", "U12", "U13", "U14", "U15", "J17", "J22", "SW_DRV", "SW_CFG", "U8", "U_EN", "U_EN2", "U16"}
+ALLOWED_MULTI = {"J1", "U2", "U6", "U3", "U1", "U10", "U11", "U12", "U13", "U14", "U15", "U17", "U_IS1", "U_IS2", "J17", "J22", "SW_DRV", "SW_CFG", "U8", "U_EN", "U_EN2", "U16"}
 for ref, (_v, _p, pins) in nl.PARTS.items():
     seen: dict[str, int] = {}
     for net in pins.values():

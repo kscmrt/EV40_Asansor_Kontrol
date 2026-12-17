@@ -1,0 +1,280 @@
+﻿Referans;Değer;Footprint;LCSC;MPN;Yüz;Durum;Not
+BR_IN1;ABS10 (1000 V köprü diyot);Diode_Bridge_Diotec_ABS;C65028;ABS10;Top;montaj;1000 V 1 A ABS köprü diyot
+BR_IN2;ABS10 (1000 V köprü diyot);Diode_Bridge_Diotec_ABS;C65028;ABS10;Top;montaj;1000 V 1 A ABS köprü diyot
+BR_IN3;ABS10 (1000 V köprü diyot);Diode_Bridge_Diotec_ABS;C65028;ABS10;Top;montaj;1000 V 1 A ABS köprü diyot
+BR_IN4;ABS10 (1000 V köprü diyot);Diode_Bridge_Diotec_ABS;C65028;ABS10;Top;montaj;1000 V 1 A ABS köprü diyot
+BR_IN5;ABS10 (1000 V köprü diyot);Diode_Bridge_Diotec_ABS;C65028;ABS10;Top;montaj;1000 V 1 A ABS köprü diyot
+BR_IN6;ABS10 (1000 V köprü diyot);Diode_Bridge_Diotec_ABS;C65028;ABS10;Top;montaj;1000 V 1 A ABS köprü diyot
+BT1;CR1220 pil yuvası;BatteryHolder_Keystone_3000_1x12mm;C238097;Keystone 3000;Top;montaj;THT
+BZ1;5 V aktif buzzer;MagneticBuzzer_PUI_AT-0927-TT-6-R;C96493;HNB09A05;Top;montaj;THT 9mm aktif buzzer
+C1;470 µF 50 V elektrolitik;CP_Radial_D10.0mm_P5.00mm;C2916286;ERJ1HM471G16C35T;Top;montaj;THT
+C10;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C11;4.7 µF 50 V;C_1206_3216Metric;C51205;CL31B475KBHNNNE;Top;montaj;X7R
+C12;10 µF 25 V;C_1206_3216Metric;C13585;CL31A106KBHNNNE;Top;montaj;Basic, 50 V X5R
+C13;22 µF 16 V tantal (3528-B, ESR gerekli);C_1210_3225Metric;C8020;TAJB226K016RNJ;Top;montaj;ESR 2,3 Ω
+C14;1 µF;C_0805_2012Metric;C28323;CL21B105KBFNNNE;Top;montaj;50 V X7R
+C15;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C16;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C17;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C18;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C19;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C2;1 µF 50 V X7R;C_1206_3216Metric;C1848;CL31B105KBHNNNE;Top;montaj;Basic
+C20;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C21;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C22;22 pF;C_0805_2012Metric;C1804;0805CG220J500NT;Top;montaj;Basic
+C23;22 pF;C_0805_2012Metric;C1804;0805CG220J500NT;Top;montaj;Basic
+C24;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C25;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C26;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C3;220 µF 16 V low-ESR;CP_Radial_D8.0mm_P3.50mm;C165498;NXA 25V 220M 8x11.5;Top;montaj;THT
+C4;10 µF 16 V X7R;C_1206_3216Metric;C13585;CL31A106KBHNNNE;Top;montaj;Basic
+C5;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C6;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C7;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C8;10 µF;C_0805_2012Metric;C15850;CL21A106KAYNNNE;Top;montaj;Basic
+C9;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C_A1;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C_A2;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C_A3;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C_DI1;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C_DI2;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C_DI3;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C_EN;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C_EN2;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C_F1;100 nF C0G/X7R;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C_F2;100 nF C0G/X7R;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C_HALL;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C_IN1;4.7 µF 10 V;C_0805_2012Metric;C1779;CL21A475KAQNNNE;Top;montaj;Basic
+C_IN2;4.7 µF 10 V;C_0805_2012Metric;C1779;CL21A475KAQNNNE;Top;montaj;Basic
+C_IN3;4.7 µF 10 V;C_0805_2012Metric;C1779;CL21A475KAQNNNE;Top;montaj;Basic
+C_IN4;4.7 µF 10 V;C_0805_2012Metric;C1779;CL21A475KAQNNNE;Top;montaj;Basic
+C_IN5;4.7 µF 10 V;C_0805_2012Metric;C1779;CL21A475KAQNNNE;Top;montaj;Basic
+C_IN6;4.7 µF 10 V;C_0805_2012Metric;C1779;CL21A475KAQNNNE;Top;montaj;Basic
+C_IS1;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C_IS2;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+C_VM;100 nF;C_0805_2012Metric;C49678;CC0805KRX7R9BB104;Top;montaj;Basic
+D1;SS54 (ters kutup koruma);D_SMC;C5204950;SS54 (TWGMC);Top;montaj;SMC
+D2;SMBJ28A (LM2596HV ile SMBJ33A);D_SMB;C113997;SMBJ28A (MDD);Top;montaj;
+D3;SS54 (serbest geçiş);D_SMC;C5204950;SS54 (TWGMC);Top;montaj;SMC
+D4;SM712;SOT-23;C7420375;SM712;Top;montaj;Preferred
+D5;BAT54S;SOT-23;C8592;BAT54S;Top;montaj;
+D6;SMAJ12A;D_SMA;C113957;SMAJ12A (MDD);Top;montaj;
+D_A1;SMAJ12A;D_SMA;C113957;SMAJ12A (MDD);Top;montaj;
+D_A2;SMAJ12A;D_SMA;C113957;SMAJ12A (MDD);Top;montaj;
+D_BZ;1N4148 (ters gerilim/AC);D_SOD-123;C81598;1N4148W;Top;montaj;Basic
+D_CAN;SM712;SOT-23;C7420375;SM712;Top;montaj;Preferred
+D_CL1;BAT54S;SOT-23;C8592;BAT54S;Top;montaj;
+D_CL2;BAT54S;SOT-23;C8592;BAT54S;Top;montaj;
+D_EN;1N4148 (ters gerilim/AC);D_SOD-123;C81598;1N4148W;Top;montaj;Basic
+D_EN2;1N4148 (ters gerilim/AC);D_SOD-123;C81598;1N4148W;Top;montaj;Basic
+D_HALL;SMAJ12A;D_SMA;C113957;SMAJ12A (MDD);Top;montaj;
+D_P1;SMAJ5.0A;D_SMA;C19077523;SMAJ5.0A;Top;montaj;Preferred
+D_P2;SMAJ5.0A;D_SMA;C19077523;SMAJ5.0A;Top;montaj;Preferred
+D_PWM1;SS54 (40 V 5 A Schottky SMB);D_SMB;C2887676;SS54;Top;montaj;SMB 40V 5A (DO-214AA)
+D_PWM2;SS54 (40 V 5 A Schottky SMB);D_SMB;C2887676;SS54;Top;montaj;SMB 40V 5A (DO-214AA)
+F1;Sigorta T 2 A (5x20 yuva);Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open;C3131;BLX-A 5x20;Top;montaj;"THT; sigorta ayrıca (5x20 T2A)"
+F2;PTC 50 mA (sensör döngü beslemesi);Fuse_1206_3216Metric;C2830235;JK-nSMD005-60;Top;montaj;
+F3;PTC 200 mA (+24 V çıkış);Fuse_1206_3216Metric;C69680;nSMD020-30V;Top;montaj;200 mA / 30 V
+F4;PTC 200 mA (+24 V çıkış);Fuse_1206_3216Metric;C69680;nSMD020-30V;Top;montaj;200 mA / 30 V
+F5;Sigorta T 5 A 250 V (TR5 yuva, bobin besleme);Fuseholder_TR5_Littelfuse_No560_No460;C2935664;TR5 5A 250V + yuva;Top;montaj;THT TR5 5,08 mm, 5A 250V gecikmeli
+F6;Sigorta T 5 A 250 V (TR5 yuva, bobin besleme);Fuseholder_TR5_Littelfuse_No560_No460;C2935664;TR5 5A 250V + yuva;Top;montaj;THT TR5 5,08 mm, 5A 250V gecikmeli
+FB1;Ferrit boncuk 600 Ω;L_0805_2012Metric;C1017;GZ2012D601TF;Top;montaj;Basic
+J1;Raspberry Pi 2x20 dişi başlık;PinSocket_2x20_P2.54mm_Vertical;C132132;DS1023-2*20SF11;Bottom;elle;ALT yüz, elle lehim
+J10;2 pin takmalı klemens (24 VDC);PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;C3697;WJ2EDGRC-5.08-02P-14-00A;Top;montaj;"THT; fiş C71370 ayrıca"
+J11;3 pin takmalı klemens (RS-485 A/B/SG);PhoenixContact_MC_1,5_3-G-3.81_1x03_P3.81mm_Horizontal;C8406;WJ15EDGRC-3.81-03P-14-00A;Top;montaj;"THT 3,81 mm; fiş C8413 (WJ15EDGK) ayrıca"
+J12;3 pin takmalı klemens (+24 V / sinyal / GND);PhoenixContact_MC_1,5_3-G-3.81_1x03_P3.81mm_Horizontal;C8406;WJ15EDGRC-3.81-03P-14-00A;Top;montaj;"THT 3,81 mm; fiş C8413 (WJ15EDGK) ayrıca"
+J13;3 pin takmalı klemens (+24 V / sinyal / GND);PhoenixContact_MC_1,5_3-G-3.81_1x03_P3.81mm_Horizontal;C8406;WJ15EDGRC-3.81-03P-14-00A;Top;montaj;"THT 3,81 mm; fiş C8413 (WJ15EDGK) ayrıca"
+J14;3 pin takmalı klemens (DS18B20 yağ sıcaklığı);PhoenixContact_MC_1,5_3-G-3.81_1x03_P3.81mm_Horizontal;C8406;WJ15EDGRC-3.81-03P-14-00A;Top;montaj;"THT 3,81 mm; fiş C8413 (WJ15EDGK) ayrıca"
+J15;8 pin takmalı klemens (sürücü komut kontakları);PhoenixContact_MC_1,5_8-G-3.81_1x08_P3.81mm_Horizontal;C14235;WJ15EDGRC-3.81-8P;Top;montaj;"THT 3,81 mm; fiş C14234 (WJ15EDGK) ayrıca"
+J16;8 pin takmalı klemens (sürücü durum girişleri);PhoenixContact_MC_1,5_8-G-3.81_1x08_P3.81mm_Horizontal;C14235;WJ15EDGRC-3.81-8P;Top;montaj;"THT 3,81 mm; fiş C14234 (WJ15EDGK) ayrıca"
+J17;5 pin takmalı klemens (AO / SG / AI1 / AI2 / SG);PhoenixContact_MC_1,5_5-G-3.81_1x05_P3.81mm_Horizontal;C8395;WJ15EDGRC-3.81-05P-14-00A;Top;montaj;"THT 3,81 mm; fiş C3804 (WJ15EDGK) ayrıca"
+J18;4 pin takmalı klemens (enkoder / debimetre A-B);PhoenixContact_MC_1,5_4-G-3.81_1x04_P3.81mm_Horizontal;C8407;WJ15EDGRC-3.81-04P-14-00A;Top;montaj;"THT 3,81 mm; fiş C8414 ayrıca"
+J19;I2C OLED başlık (4 pin 2.54);PinHeader_1x04_P2.54mm_Vertical;C2691448;PZ254V-11-04P;Top;montaj;THT 1x4P 2.54mm
+J2;4 pin takmalı klemens (girişler);PhoenixContact_MSTBA_2,5_4-G-5,08_1x04_P5.08mm_Horizontal;C8381;WJ2EDGRC-5.08-04P-14-00A;Top;montaj;"THT 5,08 mm; fiş C71372 ayrıca"
+J20;2 pin takmalı klemens (bobin besleme 24-230V);PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;C3697;WJ2EDGRC-5.08-02P-14-00A;Top;montaj;"THT 5,08 mm 15A/300V; fiş C71370 ayrıca"
+J21;4 pin takmalı klemens (girişler);PhoenixContact_MSTBA_2,5_4-G-5,08_1x04_P5.08mm_Horizontal;C8381;WJ2EDGRC-5.08-04P-14-00A;Top;montaj;"THT 5,08 mm; fiş C71372 ayrıca"
+J22;4 pin takmalı klemens (oransal PWM 24V);PhoenixContact_MSTBA_2,5_4-G-5,08_1x04_P5.08mm_Horizontal;C8381;WJ2EDGRC-5.08-04P-14-00A;Top;montaj;"THT 5,08 mm 15A; fiş C71372 ayrıca"
+J23;3 pin takmalı klemens (CAN-Bus);PhoenixContact_MC_1,5_3-G-3.81_1x03_P3.81mm_Horizontal;C8406;WJ15EDGRC-3.81-03P-14-00A;Top;montaj;"THT 3,81 mm; fiş C8413 ayrıca"
+J24;3 pin takmalı klemens (Hall / 0-10V geri besleme);PhoenixContact_MC_1,5_3-G-3.81_1x03_P3.81mm_Horizontal;C8406;WJ15EDGRC-3.81-03P-14-00A;Top;montaj;"THT 3,81 mm; fiş C8413 ayrıca"
+J3;4 pin takmalı klemens (girişler);PhoenixContact_MSTBA_2,5_4-G-5,08_1x04_P5.08mm_Horizontal;C8381;WJ2EDGRC-5.08-04P-14-00A;Top;montaj;"THT 5,08 mm; fiş C71372 ayrıca"
+J4;2 pin takmalı klemens (valf çıkışı);PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;C3697;WJ2EDGRC-5.08-02P-14-00A;Top;montaj;"THT 5,08 mm 15A/300V; fiş C71370 ayrıca"
+J5;2 pin takmalı klemens (valf çıkışı);PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;C3697;WJ2EDGRC-5.08-02P-14-00A;Top;montaj;"THT 5,08 mm 15A/300V; fiş C71370 ayrıca"
+J6;2 pin takmalı klemens (valf çıkışı);PhoenixContact_MSTBA_2,5_2-G-5,08_1x02_P5.08mm_Horizontal;C3697;WJ2EDGRC-5.08-02P-14-00A;Top;montaj;"THT 5,08 mm 15A/300V; fiş C71370 ayrıca"
+J7;3 pin takmalı klemens (C/NO/NC);PhoenixContact_MSTBA_2,5_3-G-5,08_1x03_P5.08mm_Horizontal;C8377;WJ2EDGRC-5.08-03P-14-00A;Top;montaj;"THT; fiş C71371 ayrıca"
+J8;3 pin takmalı klemens (C/NO/NC);PhoenixContact_MSTBA_2,5_3-G-5,08_1x03_P5.08mm_Horizontal;C8377;WJ2EDGRC-5.08-03P-14-00A;Top;montaj;"THT; fiş C71371 ayrıca"
+J9;3 pin takmalı klemens (C/NO/NC);PhoenixContact_MSTBA_2,5_3-G-5,08_1x03_P5.08mm_Horizontal;C8377;WJ2EDGRC-5.08-03P-14-00A;Top;montaj;"THT; fiş C71371 ayrıca"
+K1;HF41F/5-ZS (ince röle, 6 A 250 VAC);Relay_SPDT_Finder_34.51_Vertical;C91698;HF41F/5-ZS;Top;montaj;THT, Finder 34.51 uyumlu
+K2;HF41F/5-ZS (ince röle, 6 A 250 VAC);Relay_SPDT_Finder_34.51_Vertical;C91698;HF41F/5-ZS;Top;montaj;THT, Finder 34.51 uyumlu
+K3;HF41F/5-ZS (ince röle, 6 A 250 VAC);Relay_SPDT_Finder_34.51_Vertical;C91698;HF41F/5-ZS;Top;montaj;THT, Finder 34.51 uyumlu
+K4;HF41F/5-ZS (ince röle, 6 A 250 VAC);Relay_SPDT_Finder_34.51_Vertical;C91698;HF41F/5-ZS;Top;montaj;THT, Finder 34.51 uyumlu
+K5;HF41F/5-ZS (ince röle, 6 A 250 VAC);Relay_SPDT_Finder_34.51_Vertical;C91698;HF41F/5-ZS;Top;montaj;THT, Finder 34.51 uyumlu
+K6;HF41F/5-ZS (ince röle, 6 A 250 VAC);Relay_SPDT_Finder_34.51_Vertical;C91698;HF41F/5-ZS;Top;montaj;THT, Finder 34.51 uyumlu
+K_DO1;AQY212GS (photoMOS);SOP-4_3.8x4.1mm_P2.54mm;C719745;AQY212GS (Panasonic);Top;montaj;"eş: C415471 AQY212GSX; ucuz klon C7435107 GAQY212GS"
+K_DO2;AQY212GS (photoMOS);SOP-4_3.8x4.1mm_P2.54mm;C719745;AQY212GS (Panasonic);Top;montaj;"eş: C415471 AQY212GSX; ucuz klon C7435107 GAQY212GS"
+K_DO3;AQY212GS (photoMOS);SOP-4_3.8x4.1mm_P2.54mm;C719745;AQY212GS (Panasonic);Top;montaj;"eş: C415471 AQY212GSX; ucuz klon C7435107 GAQY212GS"
+K_DO4;AQY212GS (photoMOS);SOP-4_3.8x4.1mm_P2.54mm;C719745;AQY212GS (Panasonic);Top;montaj;"eş: C415471 AQY212GSX; ucuz klon C7435107 GAQY212GS"
+L1;33 µH ≥3 A güç bobini;L_12x12mm_H8mm;C2452956;CDRH127/LDNP-330MC;Top;montaj;
+LED1;Yeşil LED (5 V var);LED_0805_2012Metric;C2297;KT-0805G;Top;montaj;Basic
+LED2;Yeşil LED (OK);LED_0805_2012Metric;C2297;KT-0805G;Top;montaj;Basic
+LED3;Kırmızı LED (HATA);LED_0805_2012Metric;C84256;NCD0805R1;Top;montaj;Basic
+LED_DO1;Mavi LED (kontak kapalı);LED_0805_2012Metric;C84259;NCD0805B2;Top;montaj;
+LED_DO2;Mavi LED (kontak kapalı);LED_0805_2012Metric;C84259;NCD0805B2;Top;montaj;
+LED_DO3;Mavi LED (kontak kapalı);LED_0805_2012Metric;C84259;NCD0805B2;Top;montaj;
+LED_DO4;Mavi LED (kontak kapalı);LED_0805_2012Metric;C84259;NCD0805B2;Top;montaj;
+LED_IN1;Sarı LED (giriş var);LED_0805_2012Metric;C2296;KT-0805Y;Top;montaj;Basic
+LED_IN2;Sarı LED (giriş var);LED_0805_2012Metric;C2296;KT-0805Y;Top;montaj;Basic
+LED_IN3;Sarı LED (giriş var);LED_0805_2012Metric;C2296;KT-0805Y;Top;montaj;Basic
+LED_IN4;Sarı LED (giriş var);LED_0805_2012Metric;C2296;KT-0805Y;Top;montaj;Basic
+LED_IN5;Sarı LED (giriş var);LED_0805_2012Metric;C2296;KT-0805Y;Top;montaj;Basic
+LED_IN6;Sarı LED (giriş var);LED_0805_2012Metric;C2296;KT-0805Y;Top;montaj;Basic
+LED_K1;Kırmızı LED (röle çekti);LED_0805_2012Metric;C84256;NCD0805R1;Top;montaj;Basic
+LED_K2;Kırmızı LED (röle çekti);LED_0805_2012Metric;C84256;NCD0805R1;Top;montaj;Basic
+LED_K3;Kırmızı LED (röle çekti);LED_0805_2012Metric;C84256;NCD0805R1;Top;montaj;Basic
+LED_K4;Kırmızı LED (röle çekti);LED_0805_2012Metric;C84256;NCD0805R1;Top;montaj;Basic
+LED_K5;Kırmızı LED (röle çekti);LED_0805_2012Metric;C84256;NCD0805R1;Top;montaj;Basic
+LED_K6;Kırmızı LED (röle çekti);LED_0805_2012Metric;C84256;NCD0805R1;Top;montaj;Basic
+LED_PWM1;Mavi LED (kontak kapalı);LED_0805_2012Metric;C84259;NCD0805B2;Top;montaj;
+LED_PWM2;Mavi LED (kontak kapalı);LED_0805_2012Metric;C84259;NCD0805B2;Top;montaj;
+PS1;B2412S-2WR3 (24 V -> 12 V yalıtımlı 2 W);Mornsun_B_S-2WR3_SIP;C2992384;B2412S-2WR3 (YLPTEC);Top;montaj;THT SIP
+Q_BZ;2N7002;SOT-23;C8545;2N7002;Top;montaj;Basic
+Q_IN1;DN2540N8-G (400 V sabit akım);SOT-89-3;C145573;DN2540N8-G;Top;montaj;400 V depletion MOSFET SOT-89
+Q_IN2;DN2540N8-G (400 V sabit akım);SOT-89-3;C145573;DN2540N8-G;Top;montaj;400 V depletion MOSFET SOT-89
+Q_IN3;DN2540N8-G (400 V sabit akım);SOT-89-3;C145573;DN2540N8-G;Top;montaj;400 V depletion MOSFET SOT-89
+Q_IN4;DN2540N8-G (400 V sabit akım);SOT-89-3;C145573;DN2540N8-G;Top;montaj;400 V depletion MOSFET SOT-89
+Q_IN5;DN2540N8-G (400 V sabit akım);SOT-89-3;C145573;DN2540N8-G;Top;montaj;400 V depletion MOSFET SOT-89
+Q_IN6;DN2540N8-G (400 V sabit akım);SOT-89-3;C145573;DN2540N8-G;Top;montaj;400 V depletion MOSFET SOT-89
+Q_PWM1;AOD4184A (40 V 50 A MOSFET);TO-252-2;C471913;AOD4184A;Top;montaj;TO-252-2 40V 50A logic-level
+Q_PWM2;AOD4184A (40 V 50 A MOSFET);TO-252-2;C471913;AOD4184A;Top;montaj;TO-252-2 40V 50A logic-level
+R1;2.2 kΩ;R_0805_2012Metric;C17520;0805W8F2201T5E;Top;montaj;Basic
+R10;100 Ω;R_0805_2012Metric;C17408;0805W8F1000T5E;Top;montaj;Basic
+R11;4.7 kΩ (1-Wire pull-up);R_0805_2012Metric;C17673;0805W8F4701T5E;Top;montaj;Basic
+R12;1 kΩ 0.25 W (min. yük 12 mA);R_1206_3216Metric;C4410;1206W4F1001T5E;Top;montaj;Basic
+R13;1.2 kΩ;R_0805_2012Metric;C17379;0805W8F1201T5E;Top;montaj;Basic
+R14;4.7 kΩ;R_0805_2012Metric;C17673;0805W8F4701T5E;Top;montaj;Basic
+R15;4.7 kΩ;R_0805_2012Metric;C17673;0805W8F4701T5E;Top;montaj;Basic
+R16;10 kΩ %0.1;R_0805_2012Metric;C478887;PTFR0805B10K0P9;Top;montaj;0,1 % 25 ppm
+R17;10 kΩ %0.1;R_0805_2012Metric;C478887;PTFR0805B10K0P9;Top;montaj;0,1 % 25 ppm
+R18;100 Ω (çıkış koruma);R_0805_2012Metric;C17408;0805W8F1000T5E;Top;montaj;Basic
+R19;10 kΩ (INT pull-up);R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R2;470 Ω;R_0805_2012Metric;C17710;0805W8F4700T5E;Top;montaj;Basic
+R3;470 Ω;R_0805_2012Metric;C17710;0805W8F4700T5E;Top;montaj;Basic
+R4;10 kΩ;R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R5;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R6;10 kΩ (TX boşta 1);R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R7;680 Ω (bias A);R_0805_2012Metric;C17798;0805W8F6800T5E;Top;montaj;Basic
+R8;680 Ω (bias B);R_0805_2012Metric;C17798;0805W8F6800T5E;Top;montaj;Basic
+R9;120 Ω 0.5 W (sonlandırma);R_1206_3216Metric;C17909;120 Ω 1206 1 % (UNI-ROYAL);Top;montaj;Basic 0,25 W yeterli (RS-485 ~0,03 W)
+RV1;S07K275 varistör (DNP, AC yük);RV_Disc_D7mm_W3.4mm_P5mm;C317764;07D431K;Top;montaj;THT 275VAC
+RV2;S07K275 varistör (DNP, AC yük);RV_Disc_D7mm_W3.4mm_P5mm;C317764;07D431K;Top;montaj;THT 275VAC
+RV3;S07K275 varistör (DNP, AC yük);RV_Disc_D7mm_W3.4mm_P5mm;C317764;07D431K;Top;montaj;THT 275VAC
+RV4;S07K275 varistör (DNP, AC yük);RV_Disc_D7mm_W3.4mm_P5mm;C317764;07D431K;Top;montaj;THT 275VAC
+RV5;S07K275 varistör (DNP, AC yük);RV_Disc_D7mm_W3.4mm_P5mm;C317764;07D431K;Top;montaj;THT 275VAC
+RV6;S07K275 varistör (DNP, AC yük);RV_Disc_D7mm_W3.4mm_P5mm;C317764;07D431K;Top;montaj;THT 275VAC
+RV_DO1;SMAJ33CA (çift yönlü);D_SMA;C115251;SMAJ33CA (MDD);Top;montaj;
+RV_DO2;SMAJ33CA (çift yönlü);D_SMA;C115251;SMAJ33CA (MDD);Top;montaj;
+RV_DO3;SMAJ33CA (çift yönlü);D_SMA;C115251;SMAJ33CA (MDD);Top;montaj;
+RV_DO4;SMAJ33CA (çift yönlü);D_SMA;C115251;SMAJ33CA (MDD);Top;montaj;
+R_A1H;100 kΩ %0.1;R_0805_2012Metric;C478884;PTFR0805B100KP9;Top;montaj;0,1 % 25 ppm
+R_A1L;47 kΩ %0.1;R_0805_2012Metric;C865515;RT0805BRD0747KL;Top;montaj;"0,1 % 25 ppm (YAGEO; C479101 stokta yok)"
+R_A2H;100 kΩ %0.1;R_0805_2012Metric;C478884;PTFR0805B100KP9;Top;montaj;0,1 % 25 ppm
+R_A2L;47 kΩ %0.1;R_0805_2012Metric;C865515;RT0805BRD0747KL;Top;montaj;"0,1 % 25 ppm (YAGEO; C479101 stokta yok)"
+R_A3H;100 kΩ %0.1;R_0805_2012Metric;C478884;PTFR0805B100KP9;Top;montaj;0,1 % 25 ppm
+R_A3L;47 kΩ %0.1;R_0805_2012Metric;C865515;RT0805BRD0747KL;Top;montaj;"0,1 % 25 ppm (YAGEO; C479101 stokta yok)"
+R_B1;499 Ω %0.1 0.25 W;R_1206_3216Metric;C351462;PTFR1206B499RP9;Top;montaj;0,1 % 25 ppm
+R_B2;499 Ω %0.1 0.25 W;R_1206_3216Metric;C351462;PTFR1206B499RP9;Top;montaj;0,1 % 25 ppm
+R_BZ;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_CAN;120 Ω 0.5 W (sonlandırma);R_1206_3216Metric;C17909;120 Ω 1206 1 % (UNI-ROYAL);Top;montaj;Basic 0,25 W yeterli (RS-485 ~0,03 W)
+R_CS1;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_CS2;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_CS3;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_CS4;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_CS5;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_CS6;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_DI1;2.2 kΩ 0.5 W;R_2010_5025Metric;C877306;RC2010FK-072K2L;Top;montaj;750 mW
+R_DI2;2.2 kΩ 0.5 W;R_2010_5025Metric;C877306;RC2010FK-072K2L;Top;montaj;750 mW
+R_DI3;2.2 kΩ 0.5 W;R_2010_5025Metric;C877306;RC2010FK-072K2L;Top;montaj;750 mW
+R_DO1;220 Ω;R_0805_2012Metric;C17557;0805W8F2200T5E;Top;montaj;Basic
+R_DO2;220 Ω;R_0805_2012Metric;C17557;0805W8F2200T5E;Top;montaj;Basic
+R_DO3;220 Ω;R_0805_2012Metric;C17557;0805W8F2200T5E;Top;montaj;Basic
+R_DO4;220 Ω;R_0805_2012Metric;C17557;0805W8F2200T5E;Top;montaj;Basic
+R_DP1;10 kΩ;R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R_DP2;10 kΩ;R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R_DP3;10 kΩ;R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R_EN;3.3 kΩ 0.25 W;R_1206_3216Metric;C26032;1206W4F3301T5E;Top;montaj;1206 (C26033 = 5.1 kΩ, değil)
+R_EN2;3.3 kΩ 0.25 W;R_1206_3216Metric;C26032;1206W4F3301T5E;Top;montaj;1206 (C26033 = 5.1 kΩ, değil)
+R_EP;4.7 kΩ;R_0805_2012Metric;C17673;0805W8F4701T5E;Top;montaj;Basic
+R_EP2;4.7 kΩ;R_0805_2012Metric;C17673;0805W8F4701T5E;Top;montaj;Basic
+R_F1;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_F2;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_GD1;10 kΩ (açılışta röle kapalı);R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R_GD2;10 kΩ (açılışta röle kapalı);R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R_GD3;10 kΩ (açılışta röle kapalı);R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R_GD4;10 kΩ (açılışta röle kapalı);R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R_GD5;10 kΩ (açılışta röle kapalı);R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R_GD6;10 kΩ (açılışta röle kapalı);R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R_HH;100 kΩ %0.1;R_0805_2012Metric;C478884;PTFR0805B100KP9;Top;montaj;0,1 % 25 ppm
+R_HL;47 kΩ %0.1;R_0805_2012Metric;C865515;RT0805BRD0747KL;Top;montaj;"0,1 % 25 ppm (YAGEO; C479101 stokta yok)"
+R_IS1;50 mΩ 0.5 W %1 (akım şöntü);R_1206_3216Metric;C25457;RL1206FR-070R05L;Top;montaj;1206 50mΩ 1% 0.5W
+R_IS2;50 mΩ 0.5 W %1 (akım şöntü);R_1206_3216Metric;C25457;RL1206FR-070R05L;Top;montaj;1206 50mΩ 1% 0.5W
+R_LD1;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_LD2;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_LD3;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_LD4;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_LK1;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_LK2;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_LK3;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_LK4;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_LK5;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_LK6;1 kΩ;R_0805_2012Metric;C17513;0805W8F1001T5E;Top;montaj;Basic
+R_LPWM1;2.2 kΩ 0.5 W;R_2010_5025Metric;C877306;RC2010FK-072K2L;Top;montaj;750 mW
+R_LPWM2;2.2 kΩ 0.5 W;R_2010_5025Metric;C877306;RC2010FK-072K2L;Top;montaj;750 mW
+R_PD1;10 kΩ;R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R_PD2;10 kΩ;R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R_PD3;10 kΩ;R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R_PD4;10 kΩ;R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R_PD5;10 kΩ;R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R_PD6;10 kΩ;R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R_PDM1;10 kΩ;R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R_PDM2;10 kΩ;R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+R_PG1;100 Ω;R_0805_2012Metric;C17408;0805W8F1000T5E;Top;montaj;Basic
+R_PG2;100 Ω;R_0805_2012Metric;C17408;0805W8F1000T5E;Top;montaj;Basic
+R_SH1;150 Ω %0.1 25 ppm;R_1206_3216Metric;C870430;RT1206BRD07150RL;Top;montaj;stok kontrol
+R_SH2;150 Ω %0.1 25 ppm;R_1206_3216Metric;C870430;RT1206BRD07150RL;Top;montaj;stok kontrol
+R_VMH;100 kΩ %0.1;R_0805_2012Metric;C478884;PTFR0805B100KP9;Top;montaj;0,1 % 25 ppm
+R_VML;10 kΩ %0.1;R_0805_2012Metric;C478887;PTFR0805B10K0P9;Top;montaj;0,1 % 25 ppm
+R_WT;10 kΩ;R_0805_2012Metric;C17414;0805W8F1002T5E;Top;montaj;Basic
+SW1;Wi-Fi / Test butonu (6x6 SMD);SW_Push_1TS009xxxx-xxxx-xxxx_6x6x5mm;C2837531;KH-6X6X5H-STM;Top;montaj;SMD 6x6mm
+SW_CFG;DIP anahtar 2'li (1:AP 2:TEL);SW_DIP_SPSTx02_Slide_9.78x7.26mm_W8.61mm_P2.54mm;C6331180;2.54-2P TPGT;Top;montaj;SMD DIP 2P
+SW_DRV;DIP anahtar 5'li (1:120R 2-3:BIAS 4-5:mA);SW_DIP_SPSTx05_Slide_9.78x14.88mm_W8.61mm_P2.54mm;C6331175;2.54-5P TPGT;Top;montaj;SMD DIP 5P
+U1;LM2596S-5.0 (veya LM2596HVS-5.0);TO-263-5_TabPin3;C347445;LM2596HVS-5.0 (UMW);Top;montaj;57V HV
+U10;MCP4725A0T (12 bit DAC, 0x60);SOT-23-6;C144198;MCP4725A0T-E/CH;Top;montaj;
+U11;OPA2171AIDR (36 V, RRO çift op-amp);SOIC-8_3.9x4.9mm_P1.27mm;C40904;OPA2171AIDR;Top;montaj;
+U12;ADS1115IDGSR (16 bit ADC, 0x48);MSOP-10_3x3mm_P0.5mm;C37593;ADS1115IDGSR;Top;montaj;
+U13;TCA9555PWR (G/Ç genişletici, 0x20);TSSOP-24_4.4x7.8mm_P0.65mm;C465732;TCA9555PWR;Top;montaj;
+U14;PCA9685PW (16 kanal I2C PWM, 0x40);TSSOP-28_4.4x9.7mm_P0.65mm;C141414;PCA9685PW,118;Top;montaj;NXP TSSOP-28
+U15;MCP2515-I/SO (SPI CAN denetleyici);SOIC-18W_7.5x11.6mm_P1.27mm;C54549;MCP2515-I/SO;Top;montaj;Microchip SOIC-18W
+U16;TJA1051T/3 (CAN alıcı-verici);SOIC-8_3.9x4.9mm_P1.27mm;C38695;TJA1051T/3,118;Top;montaj;NXP SOIC-8 3.3V VIO
+U17;ADS1115IDGSR (16 bit ADC, 0x49);MSOP-10_3x3mm_P0.5mm;C37593;ADS1115IDGSR;Top;montaj;
+U2;ULN2003A;SOIC-16_3.9x9.9mm_P1.27mm;C7512;ULN2003ADR;Top;montaj;Basic
+U3;CA-IS3082WX (yalıtımlı RS-485);SOIC-16W_7.5x10.3mm_P1.27mm;C970942;CA-IS3082WX;Top;montaj;
+U4;74LVC1G04;SOT-23-5;C7827;SN74LVC1G04DBVR;Top;montaj;
+U5;MCP3202 (veya MCP3002);SOIC-8_3.9x4.9mm_P1.27mm;C56997;MCP3202-CI/SN;Top;montaj;
+U6;PCF8523T;SOIC-8_3.9x4.9mm_P1.27mm;C2651516;PCF8523T/1,118;Top;montaj;NXP SO-8, VBAT + pile geçiş içinde
+U7;AMS1117-5.0;SOT-223-3_TabPin2;C6187;AMS1117-5.0;Top;montaj;Basic
+U8;LM4040AIM3-5.0 (%0,1);SOT-23;C529567;LM4040AIM3X-5.0/NOPB;Top;montaj;
+U9;ISO1540DR (yalıtımlı I2C);SOIC-8_3.9x4.9mm_P1.27mm;C179739;ISO1540DR;Top;montaj;
+U_DI1;LTV-814S (AC girişli opto);SMDIP-4_W9.53mm;C125118;LTV-814S-TA1;Top;montaj;Lite-On
+U_DI2;LTV-814S (AC girişli opto);SMDIP-4_W9.53mm;C125118;LTV-814S-TA1;Top;montaj;Lite-On
+U_DI3;LTV-814S (AC girişli opto);SMDIP-4_W9.53mm;C125118;LTV-814S-TA1;Top;montaj;Lite-On
+U_EN;HCPL-0601 (hızlı opto, 10 Mbps);SOIC-8_3.9x4.9mm_P1.27mm;C45303;HCPL-0601-500E;Top;montaj;"Broadcom, SOIC-8; 6N137 pin uyumlu"
+U_EN2;HCPL-0601 (hızlı opto, 10 Mbps);SOIC-8_3.9x4.9mm_P1.27mm;C45303;HCPL-0601-500E;Top;montaj;"Broadcom, SOIC-8; 6N137 pin uyumlu"
+U_IN1;PC817;SMDIP-4_W9.53mm;C66405;PC817X2CSP9F;Top;montaj;SMD bükük bacak
+U_IN2;PC817;SMDIP-4_W9.53mm;C66405;PC817X2CSP9F;Top;montaj;SMD bükük bacak
+U_IN3;PC817;SMDIP-4_W9.53mm;C66405;PC817X2CSP9F;Top;montaj;SMD bükük bacak
+U_IN4;PC817;SMDIP-4_W9.53mm;C66405;PC817X2CSP9F;Top;montaj;SMD bükük bacak
+U_IN5;PC817;SMDIP-4_W9.53mm;C66405;PC817X2CSP9F;Top;montaj;SMD bükük bacak
+U_IN6;PC817;SMDIP-4_W9.53mm;C66405;PC817X2CSP9F;Top;montaj;SMD bükük bacak
+U_IS1;INA180A1IDBVR (20 V/V akım sensörü);SOT-23-5;C471091;INA180A1IDBVR;Top;montaj;TI SOT-23-5 20V/V
+U_IS2;INA180A1IDBVR (20 V/V akım sensörü);SOT-23-5;C471091;INA180A1IDBVR;Top;montaj;TI SOT-23-5 20V/V
+Y1;32.768 kHz kristal 12.5 pF;Crystal_SMD_3215-2Pin_3.2x1.5mm;C97606;SC-32S 32.768kHz 20PPM 12.5pF;Top;montaj;Seiko 3215
+Y2;8 MHz kristal (CAN);Crystal_SMD_5032-2Pin_5.0x3.2mm;C115962;X50328MSB2GI;Top;montaj;SMD 5032 8MHz 20pF

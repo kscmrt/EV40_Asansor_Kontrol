@@ -548,7 +548,14 @@ main.innerHTML = `
           <label for="valve_profile">Valf Profili</label>
           <select id="valve_profile" onchange="onValveProfileChange()">
             <option value="gmv_blain_bucher">GMV / Blain / Bucher — Yukarı Valf Aktif</option>
-            <option value="ev40">EV40 — Yukarı Valf Yok</option>
+            <option value="blain_ev40">Blain EV40 — Yukarı Valf Yok (VFD)</option>
+            <option value="blain_ev4">Blain EV4 — Yukarı Valf Aktif (VFD)</option>
+            <option value="blain_sev">Blain SEV — Oransal PWM + mA Akış</option>
+            <option value="gmv_3010_vvvf">GMV 3010 / NGV — VVVF Hibrit</option>
+            <option value="bucher_lrv">Bucher LRV / VF-LRV — Oransal PWM + Hall (J24)</option>
+            <option value="bucher_ivalve">Bucher iValve — PWM + 2. Basınç + CAN-Bus</option>
+            <option value="moris_algi">Moris VEM / Algi AZRS — PWM + Pulse Debimetre</option>
+            <option value="ev40">EV40 (Klasik) — Yukarı Valf Yok</option>
             <option value="custom">Özel</option>
           </select>
         </div>
@@ -735,6 +742,7 @@ main.innerHTML = `
       <div class="btnbar">
         <button class="action secondary" onclick="clearCounters()">Sayaçları Sıfırla</button>
         <a class="action secondary" href="/diagnostics.zip" download="ev40-teshis.zip" style="text-decoration:none; display:inline-block;">Teşhis Paketi İndir (.zip)</a>
+        <button class="action secondary" onclick="calibrateZero()">Sensör Sıfır Kalibrasyonu (Zero-Point)</button>
       </div>
       <div class="msg" id="hydraulic-warnings" style="display:none; margin-top:.6rem; color:#b26a00; font-weight:600;"></div>
       <div class="msg" id="msg-counters"></div>
@@ -2089,8 +2097,31 @@ async function loadValves() {
 
 function onValveProfileChange() {
   const p = document.getElementById('valve_profile').value;
-  if (p === 'ev40') document.getElementById('valve_k1_mode').value = 'disabled';
-  else if (p === 'gmv_blain_bucher') document.getElementById('valve_k1_mode').value = 'up_valve';
+  if (p === 'ev40' || p === 'blain_ev40') {
+    document.getElementById('valve_k1_mode').value = 'disabled';
+  } else if (p === 'gmv_blain_bucher' || p === 'blain_ev4' || p === 'gmv_3010_vvvf') {
+    document.getElementById('valve_k1_mode').value = 'up_valve';
+  } else if (p === 'blain_sev' || p === 'bucher_lrv' || p === 'bucher_ivalve' || p === 'moris_algi') {
+    document.getElementById('valve_k1_mode').value = 'a3_safety';
+    document.getElementById('sx_pwm_en').checked = true;
+    if (p === 'bucher_ivalve') {
+      document.getElementById('sx_pwm_freq').value = '200';
+      document.getElementById('sx_j13_mode').value = 'pressure2_4_20ma';
+      document.getElementById('sx_can_en').checked = true;
+    } else if (p === 'blain_sev') {
+      document.getElementById('sx_j13_mode').value = 'flow_4_20ma';
+    } else if (p === 'moris_algi') {
+      document.getElementById('sx_j18_mode').value = 'flow_pulse';
+    }
+  }
+}
+
+async function calibrateZero() {
+  try {
+    const r = await postJSON('/data/sensors_ext/zero', {});
+    const j = await r.json();
+    showMsg('counters', j.ok, j.ok ? `Sıfır noktası kalibre edildi (${j.zero_offset_bar} bar).` : j.error);
+  } catch (e) { showMsg('counters', false, 'Bağlantı hatası.'); }
 }
 
 async function saveValves() {

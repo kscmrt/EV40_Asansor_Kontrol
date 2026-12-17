@@ -40,6 +40,7 @@ from ev40ctl.control.diagnostics import (
     BuzzerController,
     HydraulicHealthMonitor,
     build_diagnostics_zip,
+    read_cpu_temp_c,
 )
 from ev40ctl.io.oled import OledDisplay
 from ev40ctl.control import io_functions
@@ -1039,10 +1040,16 @@ def main() -> None:
     def valves_data() -> dict:
         return apply_valve_config(getattr(cfg, "valves", None))
 
+    VALVE_PROFILES = {
+        "ev40", "gmv_blain_bucher", "blain_ev40", "blain_ev4",
+        "blain_sev", "gmv_3010_vvvf", "bucher_lrv", "bucher_ivalve",
+        "moris_algi", "custom",
+    }
+
     def valves_set(data: dict) -> dict:
         profile = str(data.get("profile") or "custom").strip().lower()
         k1_mode = str(data.get("k1_mode") or "up_valve").strip().lower()
-        if profile not in ("ev40", "gmv_blain_bucher", "custom"):
+        if profile not in VALVE_PROFILES:
             return {"ok": False, "error": "Geçersiz valf profili."}
         if k1_mode not in ("up_valve", "a3_safety", "disabled"):
             return {"ok": False, "error": "Geçersiz K1 modu."}
@@ -1084,6 +1091,13 @@ def main() -> None:
         }
         config_store.update_section("sensors_ext", payload)
         return {"ok": True, **payload}
+
+    def sensors_ext_zero(_: dict) -> dict:
+        p_bar = pressure.read_bar()
+        if p_bar is None:
+            return {"ok": False, "error": "Basınç sensörü okunamıyor."}
+        offset = health_monitor.calibrate_zero(p_bar)
+        return {"ok": True, "zero_offset_bar": round(offset, 2)}
 
     def logs_data() -> dict:
         log_path = Path(args.data_dir) / "app.log"
@@ -1243,6 +1257,7 @@ def main() -> None:
                 "/data/jog": jog_command,
                 "/data/valves/set": valves_set,
                 "/data/sensors_ext/set": sensors_ext_set,
+                "/data/sensors_ext/zero": sensors_ext_zero,
             },
         },
         write_guard=write_guard,
@@ -1292,6 +1307,8 @@ def main() -> None:
                 alarm_monitor.check(cfg.limits, p_bar, t_c)
                 hw_list = health_monitor.update(
                     now_m, up_active, down_active, inverter.last_hz, p_bar,
+                    out_hz=drive_monitor.latest().get("output_hz"),
+                    board_temp_c=read_cpu_temp_c(),
                 )
                 cnt_map = {c["id"]: c["count"] for c in counters.snapshot()["counters"]}
                 has_comm = (not drive_monitor.reachable) or bool(cnt_map.get("err.comm.fail", 0))

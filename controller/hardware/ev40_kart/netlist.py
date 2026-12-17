@@ -359,8 +359,13 @@ for ch in (1, 2):
     part(f"R_PG{ch}", "100 Ω", "R_0805", {1: f"PWM{ch}_IN", 2: f"PWM{ch}_G"})
     part(f"R_PDM{ch}", "10 kΩ", "R_0805", {1: f"PWM{ch}_G", 2: "GND"})
     part(f"Q_PWM{ch}", "AOD4184A (40 V 50 A MOSFET)", "TO-252-2",
-         {1: f"PWM{ch}_G", 2: f"PWM{ch}_OUT", 3: "GND"})
-    part(f"D_PWM{ch}", "SS54 (40 V 5 A Schottky)", "D_SMC",
+         {1: f"PWM{ch}_G", 2: f"PWM{ch}_OUT", 3: f"PWM{ch}_SH"})
+    part(f"R_IS{ch}", "50 mΩ 0.5 W %1 (akım şöntü)", "R_1206",
+         {1: f"PWM{ch}_SH", 2: "GND"})
+    part(f"U_IS{ch}", "INA180A1IDBVR (20 V/V akım sensörü)", "SOT-23-5",
+         {1: f"PWM{ch}_IS", 2: "GND", 3: f"PWM{ch}_SH", 4: "GND", 5: "3V3"})
+    part(f"C_IS{ch}", "100 nF", "C_0805", {1: "3V3", 2: "GND"})
+    part(f"D_PWM{ch}", "SS54 (40 V 5 A Schottky SMB)", "D_SMB",
          {"K": "V24_PWM", "A": f"PWM{ch}_OUT"})
     part(f"R_LPWM{ch}", "2.2 kΩ 0.5 W", "R_2010", {1: "V24_PWM", 2: f"LPWM{ch}"})
     part(f"LED_PWM{ch}", "Mavi LED (kontak kapalı)", "LED_0805",
@@ -385,6 +390,24 @@ part("R_CAN", "120 Ω 0.5 W (sonlandırma)", "R_1206", {1: "CAN_H", 2: "CAN_L"})
 part("D_CAN", "SM712", "SOT-23", {1: "CAN_H", 2: "CAN_L", 3: "GND"})
 part("J23", "3 pin takmalı klemens (CAN-Bus)", "2EDG 3.81mm 3P",
      {1: "CAN_H", 2: "CAN_L", 3: "GND"})
+
+# ---------------------------------------------------------------- Y19: Hall / 0-10V FB, 24V İzleme, ADS1115 (0x49)
+part("J24", "3 pin takmalı klemens (Hall / 0-10V geri besleme)", "2EDG 3.81mm 3P",
+     {1: "5V", 2: "HALL_IN", 3: "GND"})
+part("D_HALL", "SMAJ12A", "D_SMA", {"K": "HALL_IN", "A": "GND"})
+part("R_HH", "100 kΩ %0.1", "R_0805", {1: "HALL_IN", 2: "HALL_ADC"})
+part("R_HL", "47 kΩ %0.1", "R_0805", {1: "HALL_ADC", 2: "GND"})
+part("C_HALL", "100 nF", "C_0805", {1: "HALL_ADC", 2: "GND"})
+
+part("R_VMH", "100 kΩ %0.1", "R_0805", {1: "V24", 2: "V24_MON"})
+part("R_VML", "10 kΩ %0.1", "R_0805", {1: "V24_MON", 2: "GND"})
+part("C_VM", "100 nF", "C_0805", {1: "V24_MON", 2: "GND"})
+
+part("U17", "ADS1115IDGSR (16 bit ADC, 0x49)", "MSOP-10",
+     {1: "3V3", 2: "GND", 3: "GND",
+      4: "PWM1_IS", 5: "PWM2_IS", 6: "HALL_ADC", 7: "V24_MON",
+      8: "3V3", 9: "GPIO2", 10: "GPIO3"})
+part("C26", "100 nF", "C_0805", {1: "3V3", 2: "GND"})
 
 # Tek bağlantılı olması normal olan netler (açıklamalı).
 SINGLE_PIN_OK: dict[str, str] = {

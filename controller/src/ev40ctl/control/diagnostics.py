@@ -32,6 +32,15 @@ class BuzzerController:
             self._active = state
 
 
+def read_cpu_temp_c() -> float | None:
+    """Read Raspberry Pi SoC temperature (°C) from sysfs, or None if unavailable."""
+    try:
+        raw = Path("/sys/class/thermal/thermal_zone0/temp").read_text(encoding="utf-8").strip()
+        return round(int(raw) / 1000.0, 1)
+    except (OSError, ValueError):
+        return None
+
+
 def adc_to_v24(
     raw_counts: int,
     vref: float = 3.3,
@@ -61,7 +70,19 @@ class HydraulicHealthMonitor:
         self._up_start_bar: float = 0.0
         self._idle_start_s: float | None = None
         self._idle_start_bar: float = 0.0
+        self._dev_start_s: float | None = None
+        self._zero_offset_bar: float | None = None
         self._active: dict[str, dict] = {}
+
+    @property
+    def zero_offset_bar(self) -> float | None:
+        return self._zero_offset_bar
+
+    def calibrate_zero(self, pressure_bar: float) -> float:
+        self._zero_offset_bar = float(pressure_bar)
+        self._clear_warning("zero_point_drift")
+        logger.info("sensor zero-point calibrated at %.2f bar", self._zero_offset_bar)
+        return self._zero_offset_bar
 
     @property
     def warnings(self) -> list[dict]:
@@ -83,6 +104,8 @@ class HydraulicHealthMonitor:
         cmd_hz: float,
         pressure_bar: float,
         supply_24v: float | None = None,
+        out_hz: float | None = None,
+        board_temp_c: float | None = None,
     ) -> list[dict]:
         # 1. Pump running without pressure build-up
         if up_active and cmd_hz >= 25.0:
@@ -133,6 +156,44 @@ class HydraulicHealthMonitor:
                 )
             elif supply_24v >= 21.0:
                 self._clear_warning("low_24v")
+
+        # 4. Target-vs-actual frequency/flow deviation (Bucher SIU-1 style)
+        if up_active and cmd_hz >= 8.0 and out_hz is not None and abs(cmd_hz - out_hz) > 5.0:
+            if self._dev_start_s is None:
+                self._dev_start_s = now_s
+            elif now_s - self._dev_start_s >= 3.0:
+                self._set_warning(
+                    "tracking_deviation",
+                    "Hedef frekans ile gerçek sürücü çıkışı arasında sapma (> 5 Hz) — SIU-1 kontrolü.",
+                    now_s,
+                )
+        else:
+            self._dev_start_s = None
+            self._clear_warning("tracking_deviation")
+
+        # 5. Sensor zero-point drift while idle (Bucher Warn:0-point style)
+        if not up_active and not down_active:
+            if pressure_bar < -0.5 or (
+                self._zero_offset_bar is not None and abs(pressure_bar - self._zero_offset_bar) > 1.5
+            ):
+                self._set_warning(
+                    "zero_point_drift",
+                    "Basınç sensörü sıfır noktası kayması algılandı — sıfır kalibrasyonunu kontrol edin.",
+                    now_s,
+                )
+            else:
+                self._clear_warning("zero_point_drift")
+
+        # 6. Board / controller overtemperature (> 70 C)
+        if board_temp_c is not None:
+            if board_temp_c >= 70.0:
+                self._set_warning(
+                    "board_overtemp",
+                    "Kart / işlemci sıcaklığı yüksek (>= 70 °C) — pano havalandırmasını kontrol edin.",
+                    now_s,
+                )
+            elif board_temp_c <= 65.0:
+                self._clear_warning("board_overtemp")
 
         return self.warnings
 

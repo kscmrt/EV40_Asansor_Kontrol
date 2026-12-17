@@ -11,6 +11,9 @@
 (rule "tssop24_exit"
   (constraint clearance (min 0.15mm))
   (condition "A.memberOfFootprint('U13') || B.memberOfFootprint('U13')"))
+(rule "msop10_exit"
+  (constraint clearance (min 0.15mm))
+  (condition "A.memberOfFootprint('U17') || B.memberOfFootprint('U17')"))
 (rule "sebeke_230V"
   (constraint clearance (min 5.0mm))
   (condition "(A.NetClass == 'Input' || A.NetClass == 'Contact') && B.NetClass != 'Input' && B.NetClass != 'Contact'"))

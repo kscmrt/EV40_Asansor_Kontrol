@@ -1,0 +1,26 @@
+EV40-PRO Y19 — ÜRETİM VE DİZGİ PAKETİ
+========================================
+
+Tarih: 2026-12-17
+Kart Boyutu: 200 x 115 mm, 4 Katman (F.Cu / In1.Cu / In2.Cu / B.Cu)
+Toplam Bileşen: 279 parça (+ 8 montaj deliği), 210 net
+JLCPCB Dizgi: 92 BOM satırı, 278 parça, 278 CPL; LCSC eksik: 0 satır (J1 Pi başlığı alt yüz elle lehimlenir)
+KiCad DRC: 0 hata, 0 bağlantısız
+Donanım Doğrulama (verify_pcb.py): TÜM Y10 DONANIM DOĞRULAMALARI GEÇTİ.
+
+Y19 Donanım Yenilikleri:
+- J24 (3P 3.81mm): Hall / 0-10V valf geri besleme girişi (5V | HALL_IN | GND, SMAJ12A TVS + bölücü + ADS1115 AIN2)
+- U_IS1 / U_IS2 (INA180A1IDBVR + 50 mOhm 1206 shunt): PWM valf bobin akım ölçümü (P1/P2 -> ADS1115 AIN0/AIN1)
+- U17 (ADS1115IDGSR, I2C 0x49): 16-bit ADC (PWM1/2 akım, Hall/0-10V geri besleme, 24V besleme izleme V24_MON)
+- D_PWM1/2: SS54 (40V 5A Schottky SMB, C2887676)
+
+Paket İçeriği:
+- ev40_kart_gerber.zip      : JLCPCB / PCBWay üretim Gerber + Excellon delik dosyaları
+- ev40_kart_BOM_JLC.csv     : JLCPCB SMT BOM (LCSC numaraları eksiksiz)
+- ev40_kart_CPL_JLC.csv     : JLCPCB Pick & Place koordinatları
+- ev40_kart_parca_listesi.csv : İnsan okunabilir tam parça listesi
+- dizgi_konumlari.csv       : KiCad yerleşim CSV
+- KULLANMA_KILAVUZU.pdf     : Y19 montaj, bağlantı, valf kütüphanesi ve devreye alma kılavuzu
+- kart_ust.png / kart_alt.png / kart_izometrik.png : Görseller
+- ev40_kart.step / ev40_kart.glb : 3D CAD modelleri
+- EV40_kart_Y19_uretim.zip  : Tek parça üretim arşivi

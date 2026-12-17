@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<title>EV40-PRO Y18 — Hidrolik Asansör Kontrol Kartı Kullanma Kılavuzu</title>
+<title>EV40-PRO Y19 — Hidrolik Asansör Kontrol Kartı Kullanma Kılavuzu</title>
 <style>
   @page {
     size: A4;
@@ -180,7 +180,7 @@
 
 <!-- ==================== KAPAK ==================== -->
 <div class="cover">
-  <div class="badge">EV40-PRO · REVİZYON Y18 · TEKNİK VE MONTAJ KILAVUZU</div>
+  <div class="badge">EV40-PRO · REVİZYON Y19 · TEKNİK VE MONTAJ KILAVUZU</div>
   <h1>EV40 Hidrolik Asansör Kontrol Kartı</h1>
   <div class="subtitle">
     İnvertörlü (VVVF) ve Oransal/ON-OFF Valf Bloklu Hidrolik Asansörler İçin Akıllı Kontrol, Basınç/Sıcaklık/Debi İzleme ve Uzaktan Servis Kartı
@@ -192,9 +192,9 @@
     <div class="spec-box"><div class="k">Kart Beslemesi (J10)</div><div class="v">24 V DC (±%15, ~10 W)</div></div>
     <div class="spec-box"><div class="k">Bobin Besleme (J20)</div><div class="v">24–230 V AC/DC (F5 5A)</div></div>
     <div class="spec-box"><div class="k">Kumanda Girişleri</div><div class="v">6× 24–230 V AC/DC İzole</div></div>
-    <div class="spec-box"><div class="k">Valf &amp; Röle Çıkışları</div><div class="v">6× 6 A Röle + 2× PWM 24 V</div></div>
+    <div class="spec-box"><div class="k">Valf &amp; Röle Çıkışları</div><div class="v">6× 6 A Röle + 2× Akım İzlemeli PWM</div></div>
     <div class="spec-box"><div class="k">Sürücü Arayüzü (SG)</div><div class="v">RS-485 + 0–10V + 4×DO + 3×DI</div></div>
-    <div class="spec-box"><div class="k">Sensör &amp; Debimetre</div><div class="v">2× 4–20 mA, DS18B20, A/B Pulse</div></div>
+    <div class="spec-box"><div class="k">Sensör &amp; Debimetre</div><div class="v">2× 4–20 mA, Hall (J24), A/B Pulse</div></div>
     <div class="spec-box"><div class="k">Haberleşme &amp; Servis</div><div class="v">CAN-Bus, Wi-Fi AP/Hotspot, OLED</div></div>
     <div class="spec-box"><div class="k">Kart Ölçüsü &amp; Katman</div><div class="v">200 × 115 mm · 4 Katman</div></div>
   </div>
@@ -264,8 +264,9 @@
     <tr><td><code>J7</code></td><td>J7 ALARM 1</td><td>5.08 mm 3P</td><td><code>1: C</code> · <code>2: NO</code> · <code>3: NC</code></td><td>K4 (GPIO20): Bağımsız kuru kontak (6 A / 250 V AC) — Programlanabilir (Ç1)</td></tr>
     <tr><td><code>J8</code></td><td>J8 ALARM 2</td><td>5.08 mm 3P</td><td><code>1: C</code> · <code>2: NO</code> · <code>3: NC</code></td><td>K5 (GPIO21): Bağımsız kuru kontak (6 A / 250 V AC) — Programlanabilir (Ç2)</td></tr>
     <tr><td><code>J9</code></td><td>J9 YEDEK</td><td>5.08 mm 3P</td><td><code>1: C</code> · <code>2: NO</code> · <code>3: NC</code></td><td>K6 (GPIO13): Bağımsız kuru kontak (6 A / 250 V AC) — Programlanabilir (Ç3)</td></tr>
-    <tr><td><code>J22</code></td><td>PWM VALF 24V</td><td>5.08 mm 4P</td><td><code>1: +24</code> · <code>2: P1-</code> · <code>3: +24</code> · <code>4: P2-</code></td><td>2× Oransal PWM bobin çıkışı (24 V DC / 2,5 A, F6 5A, PCA9685 0x40)</td></tr>
+    <tr><td><code>J22</code></td><td>PWM VALF 24V</td><td>5.08 mm 4P</td><td><code>1: +24</code> · <code>2: P1-</code> · <code>3: +24</code> · <code>4: P2-</code></td><td>2× Oransal PWM bobin çıkışı (24 V DC / 2,5 A, F6 5A, INA180A1 akım ölçümü)</td></tr>
     <tr><td><code>J23</code></td><td>CAN-BUS</td><td>3.81 mm 3P</td><td><code>1: H</code> · <code>2: L</code> · <code>3: GND</code></td><td>CANopen Lift (CiA 417) haberleşme (MCP2515 + TJA1051T/3, 120 Ω dahil)</td></tr>
+    <tr><td><code>J24</code></td><td>HALL / 0-10V FB</td><td>3.81 mm 3P</td><td><code>1: +5V</code> · <code>2: SIG</code> · <code>3: 0V</code></td><td>Bucher LRV Hall sensörü / 0–10 V sürgü geri beslemesi (U17 ADS1115 0x49)</td></tr>
   </tbody>
 </table>
 
@@ -480,13 +481,13 @@
 
 <ol>
   <li><b>Bağlantı:</b> <code>SW_CFG-1 (AP)</code> anahtarını <b>ON</b> yapın. Telefon veya bilgisayardan <code>ev40-ap</code> ağına bağlanın ve tarayıcıdan <code>http://192.168.4.1:8080</code> adresini açın.</li>
-  <li><b>Valf Bloğu Seçimi (Giriş / Çıkış Sekmesi):</b>
+  <li><b>Valf Bloğu Kütüphanesi (Giriş / Çıkış Sekmesi):</b>
     <ul>
-      <li><b>GMV / Blain / Bucher:</b> Yukarı yönde <code>K1 (J4)</code> aktif edilir.</li>
-      <li><b>EV40 (Yukarı Valf Yok):</b> Yukarı yönde yalnızca VFD sürülür, <code>K1</code> çekmez.</li>
+      <li><b>Blain EV40 / EV4 / SEV · GMV 3010 / NGV · Bucher LRV / iValve · Moris / Algi:</b> Tek tıkla seçildiğinde ilgili <code>K1</code> modu, <code>J22</code> PWM frekansı, <code>J13</code>/<code>J18</code> debimetre ve <code>J23</code> CAN ayarları otomatik ön-doldurulur.</li>
       <li><b>A3 / Emniyet Valfi:</b> <code>K1</code> veya programlanabilir <code>K4–K6</code> rölelerinden biri <i>A3 / Emniyet valfi</i> olarak atanabilir.</li>
     </ul>
   </li>
+  <li><b>Sensör Sıfır Kalibrasyonu (Zero-Point) &amp; SIU-1 İzleme (Y19):</b> Durum sekmesinden kabin dururken tek tıkla basınç sensörü sıfır noktası kalibre edilir. Sistem; hedef–gerçek sapma (<code>SIU-1</code>), 24 V besleme düşüşü (<code>V24_MON</code>) ve kart içi sıcaklık (<code>&gt;= 70 °C</code>) alarmlarını otomatik üretir.</li>
   <li><b>Sensör &amp; Genişleme Ayarları (Y18):</b> Aynı sekmeden <code>J13</code> (4–20 mA Debimetre / 2. Basınç), <code>J18</code> (Kuyu Enkoderi / Tek veya Çift Kanallı A-B Debimetre), <code>J22</code> PWM frekansı (50–1500 Hz) ve <code>J23</code> CAN-Bus bit hızı (125/250/500 kbps) ayarlanır.</li>
   <li><b>Manuel Sürüş (Bas-Bırak — Durum Sekmesi):</b> Pano sinyali yokken kabini test etmek için <b>▲ YUKARI (Basılı Tut)</b> veya <b>▼ AŞAĞI (Basılı Tut)</b> butonları kullanılır. Parmak çekildiğinde veya Wi-Fi koptuğunda <b>0,70 saniye</b> içinde otomatik durur.</li>
   <li><b>Uzaktan Erişim (Tailscale):</b> Teknisyen telefonundan hotspot açıp <code>SW_CFG-2 (TEL)</code> anahtarını <b>ON</b> yaptığında kart otomatik bağlanır ve Tailscale üzerinden uzaktan izleme/parametre ayarı yapılabilir.</li>
@@ -529,7 +530,7 @@
 </ul>
 
 <div class="footer-note">
-  EV40-PRO Y18 Teknik ve Montaj Kılavuzu · DRC: 0 hata, 0 bağlantısız · JLCPCB 90 BOM satırı / 262 parça · 2026-12-16
+  EV40-PRO Y19 Teknik ve Montaj Kılavuzu · DRC: 0 hata, 0 bağlantısız · 200 × 115 mm · 2026-12-17
 </div>
 
 </body>
