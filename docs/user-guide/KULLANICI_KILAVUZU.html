@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EV40 Controller — Son Kullanıcı Kılavuzu</title>
+<style>
+  :root {
+    --navy: #0f2744;
+    --navy-2: #1e3a5f;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --border: #dde3ec;
+    --text: #1e293b;
+    --muted: #64748b;
+    --ok-bg: #ecfdf5;
+    --ok-bd: #10b981;
+    --warn-bg: #fffbeb;
+    --warn-bd: #f59e0b;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 15px;
+  }
+
+  /* Kurumsal Üst Başlık */
+  .topbar {
+    background: linear-gradient(135deg, var(--navy), var(--navy-2));
+    color: #fff;
+    padding: 2rem 2.2rem;
+    border-bottom: 4px solid var(--blue);
+  }
+  .topbar-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .topbar .kicker {
+    font-size: .78rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #93c5fd;
+    font-weight: 700;
+  }
+  .topbar h1 {
+    margin: .25rem 0 .35rem;
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+  }
+  .topbar p {
+    margin: 0;
+    color: #cbd5e1;
+    font-size: .95rem;
+  }
+  .topbar .meta {
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 10px;
+    padding: .65rem 1rem;
+    font-size: .82rem;
+    color: #e2e8f0;
+  }
+
+  /* İki Sütunlu Yerleşim */
+  .layout {
+    max-width: 1320px;
+    margin: 1.6rem auto;
+    padding: 0 1.4rem 3rem;
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    gap: 1.8rem;
+    align-items: start;
+  }
+
+  /* Sol Kenar Çubuğu: Arama + İçindekiler */
+  aside.sidebar {
+    position: sticky;
+    top: 1.2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem;
+    box-shadow: 0 2px 10px rgba(15, 39, 68, .05);
+    max-height: calc(100vh - 2.4rem);
+    overflow-y: auto;
+  }
+  .search-box {
+    width: 100%;
+    padding: .6rem .75rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: .88rem;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .search-box:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .14);
+  }
+  .search-count {
+    font-size: .75rem;
+    color: var(--muted);
+    margin: .35rem 0 .85rem;
+    min-height: 1.1em;
+  }
+  .toc-title {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: .5rem;
+  }
+  .toc { list-style: none; padding: 0; margin: 0; }
+  .toc li { margin: .18rem 0; }
+  .toc a {
+    display: block;
+    padding: .3rem .5rem;
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--text);
+    font-size: .83rem;
+    font-weight: 600;
+  }
+  .toc a:hover { background: var(--blue-soft); color: var(--blue); }
+  .toc .sub { list-style: none; padding-left: .85rem; margin: .1rem 0 .35rem; }
+  .toc .sub a { font-weight: 400; font-size: .8rem; color: var(--muted); }
+  .toc .sub a:hover { color: var(--blue); }
+
+  /* Ana İçerik */
+  main.content {
+    min-width: 0;
+  }
+  section.doc-sec {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.7rem 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 10px rgba(15, 39, 68, .04);
+  }
+  section.doc-sec.hidden-by-search { display: none; }
+
+  h2 {
+    margin: 0 0 1rem;
+    padding-bottom: .55rem;
+    border-bottom: 2px solid var(--border);
+    color: var(--navy);
+    font-size: 1.38rem;
+    font-weight: 800;
+  }
+  h3 {
+    margin: 1.6rem 0 .65rem;
+    color: var(--navy-2);
+    font-size: 1.12rem;
+    font-weight: 700;
+  }
+  p { margin: .55rem 0; }
+  ul, ol { margin: .5rem 0 .8rem; padding-left: 1.35rem; }
+  li { margin: .32rem 0; }
+  code {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    padding: .1rem .38rem;
+    font-family: Consolas, ui-monospace, monospace;
+    font-size: .86em;
+    color: #0f172a;
+  }
+
+  /* Rol Kartları */
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: .8rem;
+  }
+  .role-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--blue);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+    break-inside: avoid;
+  }
+  .role-card h4 { margin: 0 0 .45rem; color: var(--navy); font-size: 1rem; }
+
+  /* Bilgi / Uyarı Kutuları */
+  .callout {
+    border-radius: 9px;
+    padding: .85rem 1.05rem;
+    margin: .9rem 0;
+    border-left: 4px solid var(--blue);
+    background: var(--blue-soft);
+    font-size: .92rem;
+    break-inside: avoid;
+  }
+  .callout.ok { background: var(--ok-bg); border-left-color: var(--ok-bd); }
+  .callout.warn { background: var(--warn-bg); border-left-color: var(--warn-bd); }
+  .callout strong { display: block; margin-bottom: .2rem; color: var(--navy); }
+
+  /* Ekran Görüntüsü Çerçevesi */
+  figure.shot {
+    margin: 1rem 0 1.3rem;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: .75rem;
+    break-inside: avoid;
+  }
+  figure.shot img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+  }
+  figure.shot figcaption {
+    margin-top: .55rem;
+    font-size: .82rem;
+    color: var(--muted);
+    text-align: center;
+    font-weight: 600;
+  }
+
+  /* Tablolar */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: .8rem 0 1.1rem;
+    font-size: .9rem;
+    break-inside: avoid;
+  }
+  th, td {
+    text-align: left;
+    padding: .65rem .75rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: #f1f5f9;
+    color: var(--navy);
+    font-weight: 700;
+    font-size: .82rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+  }
+
+  .step-block {
+    border-top: 1px dashed var(--border);
+    padding-top: 1rem;
+    margin-top: 1.3rem;
+  }
+  .step-block:first-of-type { border-top: none; padding-top: 0; margin-top: .4rem; }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    aside.sidebar { position: static; max-height: none; }
+    .role-grid { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff; font-size: 11.5pt; }
+    aside.sidebar { display: none !important; }
+    .layout { display: block; max-width: 100%; margin: 0; padding: 0; }
+    section.doc-sec {
+      border: none;
+      box-shadow: none;
+      padding: .6rem 0;
+      margin-bottom: 1rem;
+    }
+    section.doc-sec.hidden-by-search { display: block !important; }
+    .topbar { padding: 1.2rem 1.4rem; }
+    figure.shot img { max-height: 430px; object-fit: contain; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <div class="kicker">EV40-PRO · Kullanım Dokümantasyonu</div>
+      <h1>EV40 Controller — Son Kullanıcı Kılavuzu</h1>
+      <p>Hidrolik Asansör Kontrol Kartı Web Arayüzü Kullanım, İzleme ve Devreye Alma Rehberi</p>
+    </div>
+    <div class="meta">
+      <div><strong>Arayüz Adresi:</strong> <code>http://192.168.4.1:8080</code></div>
+      <div><strong>Wi-Fi Erişimi:</strong> <code>ev40-ap</code> (<code>SW_CFG-1</code> ON)</div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <input id="searchBox" class="search-box" type="search" placeholder="Kılavuzda ara (ör. basınç, sihirbaz, wifi)..." oninput="filterDocs()">
+    <div class="search-count" id="searchCount"></div>
+    <div class="toc-title">İçindekiler</div>
+    <ul class="toc">
+      <li><a href="#sec-1">1. Giriş ve Sistem Özeti</a></li>
+      <li><a href="#sec-2">2. Kullanıcı Rolleri ve Senaryolar</a></li>
+      <li><a href="#sec-3">3. İlk Bağlantı ve Menü Yapısı</a></li>
+      <li>
+        <a href="#sec-4">4. Standart Ekranlar</a>
+        <ul class="sub">
+          <li><a href="#sec-4-1">4.1 Ana Sayfa</a></li>
+          <li><a href="#sec-4-2">4.2 Kurulum Sihirbazı (5 Adım)</a></li>
+          <li><a href="#sec-4-3">4.3 Seferler</a></li>
+          <li><a href="#sec-4-4">4.4 Giriş / Çıkış</a></li>
+          <li><a href="#sec-4-5">4.5 Wi-Fi</a></li>
+          <li><a href="#sec-4-6">4.6 Sistem</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#sec-5">5. Uzman Ekranları</a>
+        <ul class="sub">
+          <li><a href="#sec-5-1">5.1 Ayrıntılı Durum &amp; Bas-Bırak</a></li>
+          <li><a href="#sec-5-2">5.2 Sürücü</a></li>
+          <li><a href="#sec-5-3">5.3 Motor</a></li>
+          <li><a href="#sec-5-4">5.4 Hidrolik</a></li>
+          <li><a href="#sec-5-5">5.5 Hız Eğrisi</a></li>
+          <li><a href="#sec-5-6">5.6 Çalışma Modu</a></li>
+          <li><a href="#sec-5-7">5.7 Kuyu (Enkoder)</a></li>
+          <li><a href="#sec-5-8">5.8 Limitler</a></li>
+          <li><a href="#sec-5-9">5.9 Kompanzasyon</a></li>
+          <li><a href="#sec-5-10">5.10 Loglar</a></li>
+          <li><a href="#sec-5-11">5.11 Gelişmiş</a></li>
+        </ul>
+      </li>
+      <li><a href="#sec-6">6. Sık Karşılaşılan Hatalar</a></li>
+      <li><a href="#sec-7">7. SSS ve Terimler Sözlüğü</a></li>
+    </ul>
+  </aside>
+
+  <main class="content">
+
+    <section class="doc-sec" id="sec-1">
+      <h2>1. Giriş ve Sistem Özeti</h2>
+      <p><strong>EV40 Controller</strong>, hidrolik asansörlerde pompa motorunu süren frekans invertörünü (sürücüyü) ve hidrolik valf bobinlerini yöneten kontrol kartının web arayüzüdür. Herhangi bir ek program kurmadan telefon, tablet veya bilgisayar tarayıcısı üzerinden çalışır.</p>
+      <ul>
+        <li>Asansörün anlık durumunu (<strong>Bekliyor</strong>, yön veya revizyon), basıncını (<strong>bar</strong>), yağ sıcaklığını (<strong>°C</strong>), motor frekansını (<strong>Hz</strong>) ve akımını (<strong>A</strong>) canlı izlemenizi sağlar.</li>
+        <li>Son 50 seferin hız/basınç/akım grafiklerini ve sefer tablosunu kaydeder.</li>
+        <li>5 adımlı <strong>Kurulum Sihirbazı</strong> ile ilk kurulumu karmaşık menülere girmeden tamamlamanızı sağlar.</li>
+        <li><strong>Valf Profili</strong> kütüphanesiyle Blain, GMV, Bucher ve Moris/Algi valf bloklarını tek tıkla yapılandırır.</li>
+        <li><strong>Bas-Bırak Manuel Sürüş</strong> ile pano sinyali yokken kabini güvenli biçimde test eder.</li>
+      </ul>
+    </section>
+
+    <section class="doc-sec" id="sec-2">
+      <h2>2. Kullanıcı Rollerine Göre Kullanım Senaryoları</h2>
+      <div class="role-grid">
+        <div class="role-card">
+          <h4>Bina Yöneticisi / Operatör</h4>
+          <ol>
+            <li><strong>Ana Sayfa</strong> üzerinden <em>Sistem Sağlığı</em> kutusunun yeşil olduğunu kontrol edin.</li>
+            <li><em>Ölçümler</em> kartından basınç ve yağ sıcaklığına bakın.</li>
+            <li>Şikâyet varsa <strong>Seferler</strong> sekmesinden son yolculuk sürelerini inceleyin.</li>
+          </ol>
+        </div>
+        <div class="role-card">
+          <h4>Saha Bakım Teknisyeni</h4>
+          <ol>
+            <li><code>SW_CFG-1 (AP)</code> anahtarını açıp <code>ev40-ap</code> ağına bağlanın.</li>
+            <li><strong>Ana Sayfa</strong>'dan <code>A, B, D, C, I</code> kumanda lambalarını test edin.</li>
+            <li><strong>Ayrıntılı Durum</strong> sekmesinde <em>Zero-Point</em> kalibrasyonu ve <em>Bas-Bırak</em> testi yapın.</li>
+            <li>Gerekirse <strong>Teşhis Paketi İndir (.zip)</strong> ile kayıtları alın.</li>
+          </ol>
+        </div>
+        <div class="role-card">
+          <h4>Devreye Alma Mühendisi</h4>
+          <ol>
+            <li><strong>Kurulum Sihirbazı</strong>'ndaki 5 adımı tamamlayın.</li>
+            <li><strong>Giriş / Çıkış</strong> sekmesinden Valf Profili ve <code>J13/J18/J22/J23</code> ayarlarını kaydedin.</li>
+            <li><strong>⚙ Uzman ayarları</strong> altından Sürücü, Motor, Hız Eğrisi ve Limitler'i ince ayarlayın.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-sec" id="sec-3">
+      <h2>3. İlk Bağlantı, Menü Yapısı ve Güvenlik</h2>
+      <ol>
+        <li>Kontrol kartı üzerindeki <code>SW_CFG-1 (AP)</code> anahtarını <strong>ON</strong> konumuna getirin.</li>
+        <li>Telefon veya bilgisayarınızdan <code>ev40-ap</code> Wi-Fi ağına bağlanın.</li>
+        <li>Tarayıcıya <code>http://192.168.4.1:8080</code> yazın. Sağ üstte yeşil <code>● çevrim içi</code> etiketi göründüğünde bağlantı hazırdır.</li>
+      </ol>
+      <div class="callout">
+        <strong>İki Seviyeli Menü ve Servis PIN</strong>
+        Üst menüde günlük kullanım için 6 standart sekme bulunur. Sağ üstteki <strong>⚙ Uzman ayarları ▾</strong> butonuna tıkladığınızda altında 11 uzman sekmesi açılır. Kritik değişikliklerde sistem <em>"Servis PIN giriniz:"</em> penceresi açabilir; PIN oturum boyunca tarayıcıda hatırlanır.
+      </div>
+    </section>
+
+    <section class="doc-sec" id="sec-4">
+      <h2>4. Standart Ekranlar (Günlük Kullanım ve Temel Kurulum)</h2>
+
+      <div class="step-block" id="sec-4-1">
+        <h3>4.1 Ana Sayfa</h3>
+        <p>Sistemin genel özet panelidir. Kabin durumunu, sistem sağlığını, 4 temel ölçümü (<strong>BASINÇ</strong>, <strong>YAĞ</strong>, <strong>MOTOR</strong>, <strong>AKIM</strong>), panodan gelen <strong>Kumanda Sinyalleri</strong> lambalarını (<code>A, B, D, C, I</code>) ve 4 hızlı erişim butonunu gösterir.</p>
+        <figure class="shot">
+          <img src="images/01_ana_sayfa.png" alt="Ana Sayfa ekran görüntüsü">
+          <figcaption>Şekil 1: Ana Sayfa — Durum, Sistem Sağlığı, Ölçümler ve Kumanda Sinyalleri</figcaption>
+        </figure>
+      </div>
+
+      <div class="step-block" id="sec-4-2">
+        <h3>4.2 Kurulum Sihirbazı (5 Adım)</h3>
+        <p>Yeni kurulumda gereken temel ayarları 5 adımda sunar: <strong>1. Sürücü</strong>, <strong>2. Motor etiketi</strong>, <strong>3. Hidrolik</strong>, <strong>4. Hızlar</strong> ve <strong>5. Deneme</strong>. Her adımın kendi <strong>Kaydet</strong> butonu ve gelişmiş sayfaya giden bağlantısı vardır.</p>
+        <figure class="shot">
+          <img src="images/02_kurulum_sihirbazi.png" alt="Kurulum Sihirbazı ekran görüntüsü">
+          <figcaption>Şekil 2: 5 Adımlı Kurulum Sihirbazı</figcaption>
+        </figure>
+      </div>
+
+      <div class="step-block" id="sec-4-3">
+        <h3>4.3 Seferler</h3>
+        <p>Son 50 seferin kalkıştan duruştan 2 sn sonrasına kadar kaydedilen <strong>Frekans (Hz)</strong>, <strong>Basınç (bar)</strong> ve <strong>Motor akımı (A)</strong> grafiklerini gösterir. Üstteki açılır listeden sefer seçip <strong>Yenile</strong> butonuna basabilir, alttaki tablodan tüm seferlerin <code>#</code>, <code>Yön</code>, <code>Süre</code>, <code>Basınç</code>, <code>Sıcaklık</code> değerlerini görebilir veya <strong>Geçmişi Temizle</strong> ile kayıtları sıfırlayabilirsiniz.</p>
+        <figure class="shot">
+          <img src="images/03_seferler.png" alt="Seferler ekran görüntüsü">
+          <figcaption>Şekil 3: Sefer Grafiği ve Seferler Tablosu</figcaption>
+        </figure>
+      </div>
+
+      <div class="step-block" id="sec-4-4">
+        <h3>4.4 Giriş / Çıkış</h3>
+        <p><strong>Valf Bloğu ve Vana Röleleri (K1–K3)</strong> kartından valf profilinizi (Blain, GMV, Bucher, Moris/Algi) ve <code>K1</code> modunu seçip <strong>Valf Ayarını Kaydet</strong> butonuna basın. <strong>Sensör &amp; Genişleme Ayarları</strong> kartından <code>J13</code> (4–20 mA), <code>J18</code> (enkoder/debimetre), <code>J22</code> PWM frekansı ve <code>J23</code> CAN-Bus hızını ayarlayın. Alt bölümdeki <strong>Girişler (G1–G4)</strong> ve <strong>Çıkışlar (Ç1–Ç7)</strong> tablosundan işlev atayıp çıkışları <strong>Test</strong> düğmesiyle 2 sn deneyebilirsiniz.</p>
+        <figure class="shot">
+          <img src="images/04_giris_cikis.png" alt="Giriş / Çıkış ekran görüntüsü">
+          <figcaption>Şekil 4: Valf Bloğu Profili, Sensör &amp; Genişleme ve G/Ç Atamaları</figcaption>
+        </figure>
+      </div>
+
+      <div class="step-block" id="sec-4-5">
+        <h3>4.5 Wi-Fi</h3>
+        <p>Mevcut ağı gösterir, <strong>Görünen ağlar</strong> tablosundan ağ seçip şifre girerek <strong>Bağlan</strong> butonuna basmanızı sağlar. Alttaki <strong>Wi-Fi olayları</strong> kutusu bağlantı günlüğünü gösterir; <strong>Listeyi yenile</strong> ve <strong>Logları indir</strong> butonları mevcuttur.</p>
+        <figure class="shot">
+          <img src="images/05_wifi.png" alt="Wi-Fi ekran görüntüsü">
+          <figcaption>Şekil 5: Wi-Fi Bağlantısı ve Olay Günlüğü</figcaption>
+        </figure>
+      </div>
+
+      <div class="step-block" id="sec-4-6">
+        <h3>4.6 Sistem</h3>
+        <p>Cihazın <strong>Kimlik</strong>, <strong>Sürüm</strong> ve <strong>Çalışma süresi</strong> bilgilerini gösterir. Alttaki karttaki buton ile ikinci menü satırındaki <strong>Uzman Ayarları</strong> açılıp kapatılabilir.</p>
+        <figure class="shot">
+          <img src="images/06_sistem.png" alt="Sistem ekran görüntüsü">
+          <figcaption>Şekil 6: Sistem Bilgisi ve Uzman Modu Anahtarı</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="doc-sec" id="sec-5">
+      <h2>5. Uzman Ekranları (İleri Düzey Ayar ve Teşhis)</h2>
+
+      <div class="step-block" id="sec-5-1">
+        <h3>5.1 Ayrıntılı Durum ve Manuel Sürüş (Bas-Bırak)</h3>
+        <p>5 temel ölçümü, <strong>Manuel Sürüş (Bas-Bırak)</strong> butonlarını (parmağınızı çekince veya bağlantı kopunca 0,7 sn içinde durur), son 2 dakikanın 3 canlı grafiğini, Yukarı/Aşağı yön sinyallerini ve alt bölümde <strong>Sayaçları Sıfırla</strong>, <strong>Teşhis Paketi İndir (.zip)</strong> ile <strong>Sensör Sıfır Kalibrasyonu (Zero-Point)</strong> butonlarını barındırır.</p>
+        <figure class="shot">
+          <img src="images/07_ayrintili_durum.png" alt="Ayrıntılı Durum ekran görüntüsü">
+          <figcaption>Şekil 7: Ayrıntılı Durum ve Manuel Sürüş (Bas-Bırak)</figcaption>
+        </figure>
+      </div>
+
+      <div class="step-block" id="sec-5-2">
+        <h3>5.2 Sürücü</h3>
+        <p>Bağlı invertörün <strong>Marka</strong>, <strong>Model</strong> ve <strong>Modbus adresi</strong> (örn. Yaskawa'da <code>1F = 31</code>) seçilir. <strong>Kaydet</strong> sonrası değişikliğin uygulanması için kabin dururken <strong>Kontrolcüyü Yeniden Başlat</strong> butonuna basılır. Alt kısımda o sürücüye özel adım adım kurulum rehberi görünür.</p>
+        <figure class="shot">
+          <img src="images/08_surucu.png" alt="Sürücü ekran görüntüsü">
+          <figcaption>Şekil 8: Sürücü Seçimi ve Kurulum Adımları</figcaption>
+        </figure>
+      </div>
+
+      <div class="step-block" id="sec-5-3">
+        <h3>5.3 Motor</h3>
+        <p>Motor plaka değerleri (gerilim, frekans, güç, akım, devir, boşta akım, sargı direnci, kutup sayısı) girilir. <strong>Kaydet</strong> veya <strong>Sürücüye Şimdi Yaz</strong> kullanılır. Alt kısımda <strong>T1 Alanlarını Sürücüye Yaz</strong> (Auto-Tuning hazırlığı), <strong>SEIM Pompa modeli</strong> seçimi ve <strong>Debiyi Kurulum sekmesine öner</strong> hesaplayıcısı yer alır.</p>
+        <figure class="shot">
+          <img src="images/09_motor.png" alt="Motor ekran görüntüsü">
+          <figcaption>Şekil 9: Motor Parametreleri, Auto-Tuning Hazırlığı ve SEIM Pompa</figcaption>
+        </figure>
+      </div>
+
+      <div class="step-block" id="sec-5-4">
+        <h3>5.4 Hidrolik</h3>
+        <p><strong>Ram çapı (mm)</strong>, <strong>Ram sayısı</strong>, <strong>Süspansiyon oranı (1 veya 2)</strong>, <strong>Pompa nominal debisi (l/dk)</strong>, <strong>Kalibrasyon faktörü</strong> ve <strong>Kalibrasyon ofseti</strong> alanlarını içerir.</p>
+        <figure class="shot">
+          <img src="images/10_hidrolik.png" alt="Hidrolik ekran görüntüsü">
+          <figcaption>Şekil 10: Hidrolik Kurulum Parametreleri</figcaption>
+        </figure>
+      </div>
+
+      <div class="step-block" id="sec-5-5">
+        <h3>5.5 Hız Eğrisi</h3>
+        <p>Seyir hızı, levelling, re-levelling, ara (inceleme) hızı ile ivmelenme, yavaşlama, yavaştan hızlıya geçiş, kalkış basınç bekleme, seviyeleme yumuşatma ve soft-stop sürelerini kaydırma çubukları ve sade açıklamalar eşliğinde ayarlar.</p>
+        <figure class="shot">
+          <img src="images/11_hiz_egrisi.png" alt="Hız Eğrisi ekran görüntüsü">
+          <figcaption>Şekil 11: Hız Eğrisi ve Rampa Süreleri</figcaption>
+        </figure>
+      </div>
+
+      <div class="step-block" id="sec-5-6">
+        <h3>5.6 Çalışma Modu</h3>
+        <p><strong>0 — Normal çalışma</strong>, <strong>1 — Öğrenme modu</strong> (yukarı seferlerinden basınç eşiği önerisi üretir) ve <strong>2 — Basınç tahliye testi</strong> arasında geçiş yapıp <strong>Uygula</strong> butonuna basılır.</p>
+        <figure class="shot">
+          <img src="images/12_calisma_modu.png" alt="Çalışma Modu ekran görüntüsü">
+          <figcaption>Şekil 12: Çalışma Modu Seçimi</figcaption>
+        </figure>
+      </div>
+
+      <div class="step-block" id="sec-5-7">
+        <h3>5.7 Kuyu (Enkoder)</h3>
+        <p><code>J18</code> klemensine bağlı kuyu enkoderinin darbe/tur ve kasnak çapı bilgilerini, <strong>Mesafeye Göre Yavaşlama</strong> parametrelerini ve öğrenilen kuyu mesafesi tablosunu (<strong>Öğrenilenleri Sil</strong> / <strong>Yenile</strong>) yönetir.</p>
+        <figure class="shot">
+          <img src="images/13_kuyu.png" alt="Kuyu Enkoderi ekran görüntüsü">
+          <figcaption>Şekil 13: Kuyu Enkoderi ve Mesafeye Göre Yavaşlama</figcaption>
+        </figure>
+      </div>
+
+      <div class="step-block" id="sec-5-8">
+        <h3>5.8 Limitler</h3>
+        <p><strong>Alarm 1</strong> ve <strong>Alarm 2</strong> için alt/üst basınç, maksimum sıcaklık ve NC kontak seçenekleri ile <strong>Max levelling süresi</strong>, <strong>Frekans artış yüzdesi</strong>, <strong>Sürücü max frekansı (E1-04)</strong> ve <strong>Güç limiti</strong> ayarlanır.</p>
+        <figure class="shot">
+          <img src="images/14_limitler.png" alt="Limitler ekran görüntüsü">
+          <figcaption>Şekil 14: Limitler ve Alarmlar</figcaption>
+        </figure>
+      </div>
+
+      <div class="step-block" id="sec-5-9">
+        <h3>5.9 Kompanzasyon</h3>
+        <p>Yük altında sürücüye gönderilen tork telafisi (<code>C4-01</code>) modelinin parametrelerini (<code>rc</code>, <code>zero</code>, <code>slip_factor</code>, <code>vpower</code>, tork kazanç faktörü ve taban tork kazancı) düzenler.</p>
+        <figure class="shot">
+          <img src="images/15_kompanzasyon.png" alt="Kompanzasyon ekran görüntüsü">
+          <figcaption>Şekil 15: Basınç Kaybı Kompanzasyonu</figcaption>
+        </figure>
+      </div>
+
+      <div class="step-block" id="sec-5-10">
+        <h3>5.10 Loglar</h3>
+        <p><code>data/app.log</code> kaydını renkli seviyelerle (<code>ERROR</code>, <code>WARNING</code>, <code>INFO</code>, <code>DEBUG</code>) gösterir. <strong>Otomatik yenile (3sn)</strong>, <strong>Şimdi Yenile</strong> ve <strong>Logları indir</strong> kontrollerini içerir.</p>
+        <figure class="shot">
+          <img src="images/16_loglar.png" alt="Loglar ekran görüntüsü">
+          <figcaption>Şekil 16: Canlı Sistem Logları</figcaption>
+        </figure>
+      </div>
+
+      <div class="step-block" id="sec-5-11">
+        <h3>5.11 Gelişmiş</h3>
+        <p><strong>Sürekli Adaptif Öğrenme</strong> onay kutusunu ve sık kullanılan sürücü parametre tablosunu içerir. Tablodan bir satıra tıklayarak veya ham adres yazarak <strong>Oku</strong> / <strong>Yaz</strong> işlemi yapılabilir.</p>
+        <div class="callout warn">
+          <strong>Dikkat</strong>
+          Yanlış register adresine yanlış değer yazmak sürücüye veya valfe zarar verebilir. Emin değilseniz yalnızca standart ve sihirbaz ekranlarını kullanın.
+        </div>
+        <figure class="shot">
+          <img src="images/17_gelismis.png" alt="Gelişmiş Parametreler ekran görüntüsü">
+          <figcaption>Şekil 17: Sürekli Adaptif Öğrenme ve Ham Register Erişimi</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="doc-sec" id="sec-6">
+      <h2>6. Sık Karşılaşılan Hatalar ve Çözümleri</h2>
+      <table>
+        <thead><tr><th>Belirti / Hata</th><th>Olası Neden</th><th>Çözüm</th></tr></thead>
+        <tbody>
+          <tr><td><code>192.168.4.1:8080</code> açılmıyor</td><td><code>SW_CFG-1</code> kapalı veya cihaz farklı Wi-Fi ağında</td><td>1. DIP anahtarı <strong>ON</strong> yapın, <code>ev40-ap</code> ağına bağlanın.</td></tr>
+          <tr><td>Sağ üstte <code>bağlantı yok</code></td><td>Wi-Fi koptu veya kontrolcü yeniden başlıyor</td><td>Wi-Fi bağlantısını kontrol edin, 5–10 sn bekleyip yenileyin.</td></tr>
+          <tr><td><code>Servis PIN giriniz</code> / 401</td><td>Yetkisiz işlem veya hatalı PIN</td><td>Geçerli Servis PIN'ini girin.</td></tr>
+          <tr><td>Kırmızı çerçeveli <em>İzin verilen aralık</em></td><td>Girilen değer resmi alt/üst sınır dışında</td><td>Kutu altındaki aralık ipucuna uygun değer girin.</td></tr>
+          <tr><td>Bas-Bırak çalışmıyor</td><td>Panodan aktif yön sinyali geliyor</td><td><strong>Ana Sayfa</strong>'da <code>A, B, C, D, I</code> lambalarının sönük olduğunu doğrulayın.</td></tr>
+          <tr><td><code>SIU-1</code> veya <code>zero_point_drift</code></td><td>Basınç sensörü sıfırı kaymış veya valf sapması var</td><td>Kabin dururken <strong>Sensör Sıfır Kalibrasyonu (Zero-Point)</strong> yapın.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="doc-sec" id="sec-7">
+      <h2>7. Sıkça Sorulan Sorular (SSS) ve Terimler Sözlüğü</h2>
+      <ul>
+        <li><strong>Ayar kaydedince asansör hareket eder mi?</strong> Hayır. Kaydetmek kabini hareket ettirmez.</li>
+        <li><strong>Uzaktan destek için ne göndermeliyim?</strong> <em>Ayrıntılı Durum</em> sekmesindeki <strong>Teşhis Paketi İndir (.zip)</strong> dosyasını paylaşın.</li>
+        <li><strong>bar / Hz:</strong> <code>bar</code> yağ basıncı birimidir; <code>Hz</code> motor hızıdır (0 Hz durur, 50 Hz tam hız).</li>
+        <li><strong>Levelling / Re-levelling:</strong> Kat hizalaması ve yük altında kat seviyesini otomatik düzeltme hızıdır.</li>
+        <li><strong>Zero-Point:</strong> Kabin dururken basınç sensörünün sıfır noktasını kalibre etme işlemidir.</li>
+      </ul>
+    </section>
+
+  </main>
+</div>
+
+<script>
+function filterDocs() {
+  const q = document.getElementById('searchBox').value.trim().toLowerCase();
+  const secs = document.querySelectorAll('section.doc-sec');
+  let shown = 0;
+  secs.forEach(s => {
+    const match = !q || s.textContent.toLowerCase().includes(q);
+    s.classList.toggle('hidden-by-search', !match);
+    if (match) shown++;
+  });
+  document.getElementById('searchCount').textContent = q
+    ? `${shown} / ${secs.length} bölüm eşleşti`
+    : '';
+}
+</script>
+</body>
+</html>
