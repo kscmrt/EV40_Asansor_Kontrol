@@ -1,10 +1,15 @@
 from __future__ import annotations
 
 import sys
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
+from ev40ctl.main import sensor_handlers
 from ev40ctl.config import Config
 from ev40ctl.control.diagnostics import HydraulicHealthMonitor
 from ev40ctl.control.io_functions import INPUT_FUNCTIONS, IoFunctions
@@ -74,3 +79,44 @@ def test_zero_point_drift_and_calibration():
     # Re-calibrate clears warning
     mon.calibrate_zero(14.0)
     assert all(x["code"] != "zero_point_drift" for x in mon.warnings)
+
+
+@pytest.fixture
+def sensors():
+    cfg = SimpleNamespace(sensors_ext={"pwm_enabled": True, "pwm_locked": False, "j13_mode": "none"})
+    store, pressure, monitor = Mock(), Mock(), Mock()
+    read, write, zero = sensor_handlers(cfg, store, pressure, monitor)
+    return SimpleNamespace(read=read, write=write, zero=zero, store=store,
+                           pressure=pressure, monitor=monitor)
+
+
+def test_j22_locked_even_with_stale_enabled_config(sensors):
+    assert sensors.read() == {"pwm_enabled": False, "pwm_locked": True, "j13_mode": "none"}
+    response = sensors.write({"pwm_enabled": True})
+    assert response["ok"] is False and "J22" in response["error"]
+    sensors.store.update_section.assert_not_called()
+
+
+def test_j22_remains_off_when_saving_unrelated_settings(sensors):
+    result = sensors.write({"j13_mode": "pressure2_4_20ma"})
+    assert result["ok"] is True
+    section, saved = sensors.store.update_section.call_args.args
+    assert section == "sensors_ext"
+    assert saved["pwm_enabled"] is False
+    assert saved["j13_mode"] == "pressure2_4_20ma"
+
+
+@pytest.mark.parametrize("failure", [None, OSError("sensor unavailable")])
+def test_bad_reference_leaves_existing_offset_untouched(sensors, failure):
+    sensors.pressure.reference_bar.return_value = None
+    sensors.pressure.reference_bar.side_effect = failure
+    response = sensors.zero({})
+    assert response["ok"] is False and response["error"]
+    sensors.monitor.calibrate_zero.assert_not_called()
+
+
+def test_valid_reference_is_passed_without_rounding(sensors):
+    sensors.pressure.reference_bar.return_value = 8.126
+    sensors.monitor.calibrate_zero.return_value = 8.126
+    assert sensors.zero({}) == {"ok": True, "zero_offset_bar": 8.13}
+    sensors.monitor.calibrate_zero.assert_called_once_with(8.126)

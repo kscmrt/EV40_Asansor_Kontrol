@@ -10,3 +10,7 @@ controller/hardware/ev40_kart/pcb/out/
 controller/hardware/ev40_kart/pcb/arsiv/
 controller/data/*.log
 controller/data/*.log.*
+/tmp/pdfs/
+/controller/hardware/ev40_y20/pcb/out/*.log
+/controller/hardware/ev40_y20/pcb/*.kicad_prl
+/controller/hardware/ev40_y20/pcb/*.lck

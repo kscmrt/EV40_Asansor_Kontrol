@@ -106,6 +106,7 @@ class HydraulicHealthMonitor:
         supply_24v: float | None = None,
         out_hz: float | None = None,
         board_temp_c: float | None = None,
+        u17_fault: bool = False,
     ) -> list[dict]:
         # 1. Pump running without pressure build-up
         if up_active and cmd_hz >= 25.0:
@@ -147,11 +148,15 @@ class HydraulicHealthMonitor:
             self._clear_warning("pressure_leak")
 
         # 3. 24 V supply undervoltage with hysteresis (< 20.0 V trigger, >= 21.0 V clear)
-        if supply_24v is not None:
+        if u17_fault:
+            self._set_warning("u17_unavailable", "U17 ölçümü geçersiz veya güncel değil. J10 kart hattı durumu bilinmiyor.", now_s)
+        else:
+            self._clear_warning("u17_unavailable")
+        if supply_24v is not None and not u17_fault:
             if supply_24v < 20.0:
                 self._set_warning(
                     "low_24v",
-                    "24 V besleme gerilimi düşük (< 20 V) — güç kaynağını / aküyü kontrol edin.",
+                    "J10 kart hattında 24 V besleme gerilimi düşük (< 20 V) — güç kaynağını / aküyü kontrol edin.",
                     now_s,
                 )
             elif supply_24v >= 21.0:
@@ -189,7 +194,7 @@ class HydraulicHealthMonitor:
             if board_temp_c >= 70.0:
                 self._set_warning(
                     "board_overtemp",
-                    "Kart / işlemci sıcaklığı yüksek (>= 70 °C) — pano havalandırmasını kontrol edin.",
+                    "Raspberry Pi işlemci sıcaklığı yüksek (≥ 70 °C). Pano havalandırmasını kontrol edin.",
                     now_s,
                 )
             elif board_temp_c <= 65.0:

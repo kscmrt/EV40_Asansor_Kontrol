@@ -1,0 +1,114 @@
+{
+  "pad_distance_mm": {
+    "U18.6-C27.1": 3.655,
+    "U18.6-C28.1": 6.693,
+    "R_IS1.1-R_SEN1.1": 4.448,
+    "R_IS1.2-U_IS1.4": 3.33,
+    "R_IS2.1-R_SEN2.1": 4.448,
+    "R_IS2.2-U_IS2.4": 6.197
+  },
+  "tracks": {
+    "V_PWM_RAW": {
+      "min_width_mm": 2.5,
+      "summed_segment_mm": {
+        "In1.Cu": 16.226,
+        "In2.Cu": 16.488
+      },
+      "drills_mm": []
+    },
+    "V_PWM1": {
+      "min_width_mm": 1.25,
+      "summed_segment_mm": {
+        "F.Cu": 5.701,
+        "In1.Cu": 37.552,
+        "In2.Cu": 32.853
+      },
+      "drills_mm": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "V_PWM2": {
+      "min_width_mm": 1.25,
+      "summed_segment_mm": {
+        "F.Cu": 16.375,
+        "In1.Cu": 67.509
+      },
+      "drills_mm": [
+        0.6
+      ]
+    },
+    "PWM1_OUT": {
+      "min_width_mm": 1.25,
+      "summed_segment_mm": {
+        "F.Cu": 12.933,
+        "In2.Cu": 34.762
+      },
+      "drills_mm": [
+        0.6,
+        0.6
+      ]
+    },
+    "PWM2_OUT": {
+      "min_width_mm": 1.25,
+      "summed_segment_mm": {
+        "F.Cu": 7.44,
+        "In1.Cu": 44.811,
+        "In2.Cu": 8.039
+      },
+      "drills_mm": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "PWM1_SH": {
+      "min_width_mm": 1.25,
+      "summed_segment_mm": {
+        "F.Cu": 12.815
+      },
+      "drills_mm": []
+    },
+    "PWM2_SH": {
+      "min_width_mm": 1.25,
+      "summed_segment_mm": {
+        "F.Cu": 10.483,
+        "In1.Cu": 9.414
+      },
+      "drills_mm": [
+        0.6,
+        0.6
+      ]
+    },
+    "PWM1_G": {
+      "min_width_mm": 0.25,
+      "summed_segment_mm": {
+        "F.Cu": 7.681,
+        "In1.Cu": 11.431
+      },
+      "drills_mm": [
+        0.3,
+        0.3
+      ]
+    },
+    "PWM2_G": {
+      "min_width_mm": 0.25,
+      "summed_segment_mm": {
+        "F.Cu": 9.646
+      },
+      "drills_mm": []
+    },
+    "V12_GATE": {
+      "min_width_mm": 0.25,
+      "summed_segment_mm": {
+        "F.Cu": 17.499,
+        "In1.Cu": 55.305
+      },
+      "drills_mm": [
+        0.3
+      ]
+    }
+  },
+  "errors": []
+}

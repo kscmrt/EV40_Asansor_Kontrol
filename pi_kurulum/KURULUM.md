@@ -5,7 +5,7 @@ Bu klasörde Pi'ye yüklenecek her şey var:
 | Ne | Nerede |
 |---|---|
 | Kontrolcü yazılımı | `..\controller` (tamamı Pi'de `/home/lift/controller` olur) |
-| Açılış ayarları (Y8/Y9 kart) | `config.txt` (bu klasörde) |
+| Pi Zero 2 W açılış ayarları | `config.txt` eski kartlardan gelen şablondur. Y19 ve Y20 için GPIO ve çevre birimi eşleşmesini kurulu imajda doğrulayın. |
 | Servis ve kurulum betikleri | `..\controller\deploy\` |
 | Eski SD kartın açılış bölümü yedeği | `sd_boot_yedek\` (yalnız yedek; yeni kuruluma gerekmez) |
 
@@ -55,33 +55,36 @@ Servis (`ev40-controller`) ağı beklemez, ağ yokken de çalışır. Ana döng�
 10 s takılırsa systemd servisi yeniden başlatır; Pi tümden donarsa donanım
 watchdog'u 15 s'de Pi'yi yeniden başlatır.
 
-Kendi Wi-Fi yayını (`ev40m`, JP1 jumper'ı takılıyken açılır):
+### NetworkManager ile servis ağı
+
+Y19 ve Y20 kartlarında SW_CFG üzerindeki AP anahtarı servis yayınını seçer. Eski kartlarda JP1 aynı görevi görebilir. Ağ adı `ev40m`, bağlantı profili `ev40-ap` olmalıdır. Ağ geçişi SSH oturumunu kesebilir. İlk kurulumu yerel konsoldan yapın. Mevcut bir profili ikinci kez oluşturmayın.
 
 ```sh
 sudo nmcli connection add type wifi ifname wlan0 con-name ev40-ap ssid ev40m \
      802-11-wireless.mode ap ipv4.method shared ipv4.addresses 10.42.0.1/24 \
-     wifi-sec.key-mgmt wpa-psk wifi-sec.psk 'BURAYA-SIFRE-YAZIN' \
-     connection.autoconnect yes connection.autoconnect-priority 0
+     wifi-sec.key-mgmt wpa-psk wifi-sec.proto rsn \
+     connection.autoconnect no connection.autoconnect-priority 0
+sudo nmcli --ask connection up ev40-ap
+sudo nmcli connection modify ev40-ap connection.autoconnect yes
 sudo nmcli connection modify preconfigured connection.autoconnect-priority 100 \
      connection.autoconnect-retries 2
 sudo reboot
 ```
 
-`BURAYA-SIFRE-YAZIN` yerine en az 8 karakterlik kendi şifrenizi yazın. Şifresiz yayın
-açmayın: arayüzden sürücü parametresi ve ayar yazılabilir (kabin hareket ederken yazma
-yazılımca engellenir, ama duran asansörde değil).
+Parola istendiğinde cihaza özgü, 12–63 yazdırılabilir ASCII karakterden oluşan güçlü bir parola girin. Parolayı komut geçmişine yazmayın. Şifresiz yayın açmayın. Yeniden başlatmadan sonra AP konumunda profilin ek parola istemeden etkinleştiğini, yanlış parolanın reddedildiğini ve doğru parola ile `http://10.42.0.1:8080` adresine erişildiğini doğrulayın. Parola kaydedilmemişse profili `sudo nmtui` ile düzenleyip WPA2 kişisel parolasını kalıcı kaydedin. Servis PIN korumasını ayrıca kontrol edin.
 
-`deploy/install-wifi-ap.sh` eski (dhcpcd) sistem içindir; yeni Pi OS'ta kullanmayın.
+### Eski dhcpcd sistemi
+
+Yalnızca NetworkManager bulunmayan eski imajda, `controller` klasöründen `sudo sh deploy/install-wifi-ap.sh` çalıştırın. Betik terminalde iki kez parola ister. Geçerli parola olmadan kuruluma başlamaz. WPA2-PSK ve CCMP kullanır. Adres `http://192.168.4.1:8080` olur. Şablonu tek başına kopyalamayın. Bu kurulum NetworkManager tabanlı `wifi_jumper_watch.py` ile birlikte kullanılmaz. Daha önce açık ağ kurulan cihazlar kendiliğinden güncellenmez. Bu cihazlarda servisi yerel konsoldan yeniden yapılandırın ve şifresiz bağlantının reddedildiğini kontrol edin.
 
 ## 4. Kontrol
 
 ```sh
 systemctl status ev40-controller
-i2cdetect -y 1                  # 20, 48, 60 ve UU (saat, 0x68) görünmeli
+i2cdetect -y 1                  # 20, 48, 60 ve UU (saat, 0x68). Y19 ve sonrasında ayrıca 49 (U17 ADS1115).
 ls /sys/bus/spi/devices          # yalnız spi0.0 olmalı (spi0.1 yok = GPIO7 enkodere boş)
 cd /home/lift/controller && PYTHONPATH=src python3 -m ev40ctl.kart_testi
 ```
 
 `config/controller.yaml` içinde `gpio.backend: rpi` ve `modbus.backend: serial` olmalı.
-Sonra kartın kullanma kılavuzundaki "İlk çalıştırma" listesine geçin:
-`..\controller\hardware\ev40_kart\KULLANMA_KILAVUZU.pdf`.
+**Eski Y18 PDF’sini Y19 montajında kullanmayın.** Üretim arşivindeki eski kopya da buna dahildir. [Y19 inceleme notlarını](../docs/Y19/README.md), [kullanıcı kılavuzunu](../output/pdf/EV40_Y19_kullanici.pdf) ve [teknik servis kılavuzunu](../output/pdf/EV40_Y19_donanim.pdf) inceleyin. Bu belgeler saha onayı vermez.

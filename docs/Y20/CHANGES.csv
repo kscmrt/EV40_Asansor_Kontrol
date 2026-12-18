@@ -1,0 +1,31 @@
+﻿Referans;Durum;Y19 değeri;Y20 taslağı;Y20 kılıfı;Pin veya ağ değişimi
+C27;Yeni;;100 nF 25 V X7R;C_0805;1: - → V12_GATE | 2: - → GND
+C28;Yeni;;4.7 µF 25 V X7R;C_1206;1: - → V12_GATE | 2: - → GND
+D_PWM1;Değişti;SS54 (40 V 5 A Schottky SMB);60 V 5 A Schottky SMC;D_SMC;K: V24_PWM → V_PWM1
+D_PWM2;Değişti;SS54 (40 V 5 A Schottky SMB);60 V 5 A Schottky SMC;D_SMC;K: V24_PWM → V_PWM2
+D_TV1;Yeni;;SMBJ28A;D_SMB;A: - → GND | K: - → V_PWM1
+D_TV2;Yeni;;SMBJ28A;D_SMB;A: - → GND | K: - → V_PWM2
+F6;Değişti;Sigorta T 5 A 250 V (TR5 yuva, bobin besleme);TR5 DC fuse TBD;Fuseholder_TR5;1: V24 → V_PWM_RAW | 2: V24_PWM → V_PWM1
+F7;Yeni;;TR5 DC fuse TBD;Fuseholder_TR5;1: - → V_PWM_RAW | 2: - → V_PWM2
+J22;Değişti;4 pin takmalı klemens (oransal PWM 24V);4 pin takmalı klemens (oransal PWM 24V);2EDG 5.08mm 4P;1: V24_PWM → V_PWM1 | 3: V24_PWM → V_PWM2
+J25;Yeni;;PWM 24 VDC;2EDG 5.08mm 2P;1: - → V_PWM_RAW | 2: - → GND
+J26;Yeni;;Gate 12 V / GND / OE_N (3V3);2EDG 3.81mm 3P;1: - → V12_GATE | 2: - → GND | 3: - → PWM_OE_N
+LED_PWM1;Değişti;Mavi LED (kontak kapalı);Mavi LED;LED_0805;
+LED_PWM2;Değişti;Mavi LED (kontak kapalı);Mavi LED;LED_0805;
+Q_PWM1;Değişti;AOD4184A (40 V 50 A MOSFET);60 V NMOS DPAK TBD;TO-252-2;
+Q_PWM2;Değişti;AOD4184A (40 V 50 A MOSFET);60 V NMOS DPAK TBD;TO-252-2;
+R_IS1;Değişti;50 mΩ 0.5 W %1 (akım şöntü);50 mΩ 2 W 1%;R_2512;
+R_IS2;Değişti;50 mΩ 0.5 W %1 (akım şöntü);50 mΩ 2 W 1%;R_2512;
+R_LPWM1;Değişti;2.2 kΩ 0.5 W;2.2 kΩ 0.5 W;R_2010;1: V24_PWM → V_PWM1
+R_LPWM2;Değişti;2.2 kΩ 0.5 W;2.2 kΩ 0.5 W;R_2010;1: V24_PWM → V_PWM2
+R_OE;Yeni;;4.7 kΩ;R_0805;1: - → 3V3 | 2: - → PWM_OE_N
+R_PDM1;Değişti;10 kΩ;10 kΩ;R_0805;2: GND → PWM1_SH
+R_PDM2;Değişti;10 kΩ;10 kΩ;R_0805;2: GND → PWM2_SH
+R_PG1;Değişti;100 Ω;47 Ω;R_0805;1: PWM1_IN → PWM1_DRV
+R_PG2;Değişti;100 Ω;47 Ω;R_0805;1: PWM2_IN → PWM2_DRV
+R_SEN1;Yeni;;0 Ω sense;R_0805;1: - → PWM1_SH | 2: - → PWM1_SENSE
+R_SEN2;Yeni;;0 Ω sense;R_0805;1: - → PWM2_SH | 2: - → PWM2_SENSE
+U14;Değişti;PCA9685PW (16 kanal I2C PWM, 0x40);PCA9685PW (16 kanal I2C PWM, 0x40);TSSOP-28;23: GND → PWM_OE_N
+U18;Yeni;;UCC27524AD (12 V);SOIC-8;1: - → V12_GATE | 2: - → PWM1_IN | 3: - → GND | 4: - → PWM2_IN | 5: - → PWM2_DRV | 6: - → V12_GATE | 7: - → PWM1_DRV | 8: - → V12_GATE
+U_IS1;Değişti;INA180A1IDBVR (20 V/V akım sensörü);INA180A1IDBVR (20 V/V);SOT-23-5;3: PWM1_SH → PWM1_SENSE
+U_IS2;Değişti;INA180A1IDBVR (20 V/V akım sensörü);INA180A1IDBVR (20 V/V);SOT-23-5;3: PWM2_SH → PWM2_SENSE

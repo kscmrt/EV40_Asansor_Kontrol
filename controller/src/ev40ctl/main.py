@@ -45,6 +45,7 @@ from ev40ctl.control.diagnostics import (
 from ev40ctl.io.oled import OledDisplay
 from ev40ctl.control import io_functions
 from ev40ctl.io.i2c_devices import Tca9555, open_bus
+from ev40ctl.io.y19 import Y19Monitor
 from ev40ctl.control.telemetry import DriveMonitor, RideTracer
 from ev40ctl.control.shaft import ShaftLearner, wait_for_hold
 from ev40ctl.config_store import ConfigStore
@@ -613,6 +614,59 @@ def build(cfg: Config, ride_log: RideLog, counters: Counters, learn_tracker: Lea
     return gpio, directions, inverter, tracker, installation
 
 
+def sensor_handlers(cfg, config_store, pressure, health_monitor):
+    """Bind the three sensor endpoints to the same devices and configuration."""
+    def sensors_ext_data() -> dict:
+        settings = dict(getattr(cfg, "sensors_ext", {}) or {
+            "j13_mode": "none", "j13_max_value": 200.0,
+            "j18_mode": "encoder", "flow_pulses_per_liter": 100.0,
+            "pwm_enabled": False, "pwm_freq_hz": 180,
+            "can_enabled": False, "can_bitrate": 250000,
+        })
+        return {**settings, "pwm_enabled": False, "pwm_locked": True}
+
+    def sensors_ext_set(data: dict) -> dict:
+        if data.get("pwm_enabled", False) is not False:
+            return {"ok": False, "error": "J22 kilitli. PWM güç katı yük altında doğrulanmadı."}
+        j13_mode = str(data.get("j13_mode") or "none").strip().lower()
+        j18_mode = str(data.get("j18_mode") or "encoder").strip().lower()
+        if j13_mode not in ("none", "flow_4_20ma", "pressure2_4_20ma", "temp_4_20ma"):
+            return {"ok": False, "error": "Geçersiz J13 modu."}
+        if j18_mode not in ("encoder", "flow_pulse", "quadrature_flow"):
+            return {"ok": False, "error": "Geçersiz J18 modu."}
+        try:
+            j13_max = float(data.get("j13_max_value", 200.0))
+            ppl = float(data.get("flow_pulses_per_liter", 100.0))
+            pwm_freq = int(data.get("pwm_freq_hz", 180))
+            can_br = int(data.get("can_bitrate", 250000))
+        except (TypeError, ValueError):
+            return {"ok": False, "error": "Sayısal değer hatası."}
+        payload = {
+            "j13_mode": j13_mode,
+            "j13_max_value": j13_max,
+            "j18_mode": j18_mode,
+            "flow_pulses_per_liter": ppl,
+            "pwm_enabled": False,
+            "pwm_freq_hz": max(50, min(1500, pwm_freq)),
+            "can_enabled": bool(data.get("can_enabled", False)),
+            "can_bitrate": can_br,
+        }
+        config_store.update_section("sensors_ext", payload)
+        return {"ok": True, **payload}
+
+    def sensors_ext_zero(_: dict) -> dict:
+        try:
+            p_bar = pressure.reference_bar()
+        except OSError:
+            p_bar = None
+        if p_bar is None:
+            return {"ok": False, "error": "Basınç ölçümü geçersiz. Sapma referansı değiştirilmedi."}
+        offset = health_monitor.calibrate_zero(p_bar)
+        return {"ok": True, "zero_offset_bar": round(offset, 2)}
+
+    return sensors_ext_data, sensors_ext_set, sensors_ext_zero
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="ev40-controller")
     default_config = Path(__file__).resolve().parent.parent.parent / "config" / "controller.yaml"
@@ -824,6 +878,7 @@ def main() -> None:
     # to alarm1/alarm2, the old fixed behaviour); the monitor only decides.
     alarm_monitor = AlarmMonitor(gpio.write, None, None)
     health_monitor = HydraulicHealthMonitor()
+    u17 = Y19Monitor(cfg.system.get("y19_u17") is True and cfg.gpio["backend"] == "rpi")
 
     # Programmable inputs/outputs. The TCA9555 expander (new board, J15/J16)
     # is shared with the terminal drive adapter when that one is in use.
@@ -944,6 +999,7 @@ def main() -> None:
             "io": io_engine.snapshot()["channels"],
             "pump_stop_active": io_engine.pump_stop_active,
             "hydraulic_warnings": health_monitor.warnings,
+            "u17": u17.snapshot(),
             "error_blink_code": current_blink_code,
             "jog": jog_ctrl.snapshot(),
         }
@@ -1057,47 +1113,9 @@ def main() -> None:
         applied = apply_valve_config({"profile": profile, "k1_mode": k1_mode})
         return {"ok": True, **applied}
 
-    def sensors_ext_data() -> dict:
-        return dict(getattr(cfg, "sensors_ext", {}) or {
-            "j13_mode": "none", "j13_max_value": 200.0,
-            "j18_mode": "encoder", "flow_pulses_per_liter": 100.0,
-            "pwm_enabled": False, "pwm_freq_hz": 180,
-            "can_enabled": False, "can_bitrate": 250000,
-        })
-
-    def sensors_ext_set(data: dict) -> dict:
-        j13_mode = str(data.get("j13_mode") or "none").strip().lower()
-        j18_mode = str(data.get("j18_mode") or "encoder").strip().lower()
-        if j13_mode not in ("none", "flow_4_20ma", "pressure2_4_20ma", "temp_4_20ma"):
-            return {"ok": False, "error": "Geçersiz J13 modu."}
-        if j18_mode not in ("encoder", "flow_pulse", "quadrature_flow"):
-            return {"ok": False, "error": "Geçersiz J18 modu."}
-        try:
-            j13_max = float(data.get("j13_max_value", 200.0))
-            ppl = float(data.get("flow_pulses_per_liter", 100.0))
-            pwm_freq = int(data.get("pwm_freq_hz", 180))
-            can_br = int(data.get("can_bitrate", 250000))
-        except (TypeError, ValueError):
-            return {"ok": False, "error": "Sayısal değer hatası."}
-        payload = {
-            "j13_mode": j13_mode,
-            "j13_max_value": j13_max,
-            "j18_mode": j18_mode,
-            "flow_pulses_per_liter": ppl,
-            "pwm_enabled": bool(data.get("pwm_enabled", False)),
-            "pwm_freq_hz": max(50, min(1500, pwm_freq)),
-            "can_enabled": bool(data.get("can_enabled", False)),
-            "can_bitrate": can_br,
-        }
-        config_store.update_section("sensors_ext", payload)
-        return {"ok": True, **payload}
-
-    def sensors_ext_zero(_: dict) -> dict:
-        p_bar = pressure.read_bar()
-        if p_bar is None:
-            return {"ok": False, "error": "Basınç sensörü okunamıyor."}
-        offset = health_monitor.calibrate_zero(p_bar)
-        return {"ok": True, "zero_offset_bar": round(offset, 2)}
+    sensors_ext_data, sensors_ext_set, sensors_ext_zero = sensor_handlers(
+        cfg, config_store, pressure, health_monitor
+    )
 
     def logs_data() -> dict:
         log_path = Path(args.data_dir) / "app.log"
@@ -1293,6 +1311,7 @@ def main() -> None:
     signal.signal(signal.SIGINT, handle_sigint)
     signal.signal(signal.SIGTERM, handle_sigint)
 
+    u17.start()
     notify("READY=1")
     loop_errors = 0
     last_oled_s = 0.0
@@ -1305,10 +1324,13 @@ def main() -> None:
                 p_bar = pressure.read_bar()
                 t_c = thermometer.read()
                 alarm_monitor.check(cfg.limits, p_bar, t_c)
+                frame = u17.snapshot()
                 hw_list = health_monitor.update(
                     now_m, up_active, down_active, inverter.last_hz, p_bar,
                     out_hz=drive_monitor.latest().get("output_hz"),
                     board_temp_c=read_cpu_temp_c(),
+                    supply_24v=frame.get("supply_v"),
+                    u17_fault=frame["state"] in ("error", "stale"),
                 )
                 cnt_map = {c["id"]: c["count"] for c in counters.snapshot()["counters"]}
                 has_comm = (not drive_monitor.reachable) or bool(cnt_map.get("err.comm.fail", 0))
@@ -1372,7 +1394,7 @@ def main() -> None:
                 except Exception:  # noqa: BLE001
                     logger.exception("output %d could not be switched off", pin)
         emergency_stop(inverter, run_guard, counters)
-        for part in (datalogger, signal_mgr, drive_monitor, ride_tracer, gpio):
+        for part in (u17, datalogger, signal_mgr, drive_monitor, ride_tracer, gpio):
             try:
                 part.stop()
             except Exception:  # noqa: BLE001

@@ -614,9 +614,9 @@ main.innerHTML = `
       <div class="row2">
         <div class="field">
           <label for="sx_pwm_freq">J22 Oransal PWM Frekansı (Hz, 50–1500)</label>
-          <input id="sx_pwm_freq" type="number" min="50" max="1500" step="10" value="180">
+          <input id="sx_pwm_freq" disabled type="number" min="50" max="1500" step="10" value="180">
           <label style="margin-top:.4rem; display:flex; align-items:center; gap:.4rem;">
-            <input id="sx_pwm_en" type="checkbox" style="width:auto;"> J22 PWM Çıkışları Aktif (24 V, 2.5 A)
+            <input id="sx_pwm_en" disabled type="checkbox" style="width:auto;"> J22 kilitli • PWM güç katı yük altında doğrulanmadı. PWM yükü bağlamayın.
           </label>
         </div>
         <div class="field">
@@ -707,6 +707,11 @@ main.innerHTML = `
     </div>
 
     <div class="card">
+      <h2>U17 · Kart ve sensör ölçümleri</h2>
+      <p id="u17-state">Veri bekleniyor</p>
+      <small>Y20 kartında J25 beslemesi ayrı olup burada ölçülmez. Şönt örnekleri ortalama bobin akımını göstermez. J22 yazılım kilidi elektriksel izolasyon sağlamaz.</small>
+    </div>
+    <div class="card">
       <h2>Canlı Grafik
         <span class="sub">Son 2 dakika, saniyede bir güncellenir. Çıkış frekansı ve akım sürücüden okunur.</span>
       </h2>
@@ -742,7 +747,7 @@ main.innerHTML = `
       <div class="btnbar">
         <button class="action secondary" onclick="clearCounters()">Sayaçları Sıfırla</button>
         <a class="action secondary" href="/diagnostics.zip" download="ev40-teshis.zip" style="text-decoration:none; display:inline-block;">Teşhis Paketi İndir (.zip)</a>
-        <button class="action secondary" onclick="calibrateZero()">Sensör Sıfır Kalibrasyonu (Zero-Point)</button>
+        <button class="action secondary" onclick="calibrateZero()">Basınç sapma referansını kaydet</button>
       </div>
       <div class="msg" id="hydraulic-warnings" style="display:none; margin-top:.6rem; color:#b26a00; font-weight:600;"></div>
       <div class="msg" id="msg-counters"></div>
@@ -2103,7 +2108,6 @@ function onValveProfileChange() {
     document.getElementById('valve_k1_mode').value = 'up_valve';
   } else if (p === 'blain_sev' || p === 'bucher_lrv' || p === 'bucher_ivalve' || p === 'moris_algi') {
     document.getElementById('valve_k1_mode').value = 'a3_safety';
-    document.getElementById('sx_pwm_en').checked = true;
     if (p === 'bucher_ivalve') {
       document.getElementById('sx_pwm_freq').value = '200';
       document.getElementById('sx_j13_mode').value = 'pressure2_4_20ma';
@@ -2117,10 +2121,11 @@ function onValveProfileChange() {
 }
 
 async function calibrateZero() {
+  if (!confirm('Mevcut basınç sapma takibinde referans alınacak. Bu işlem sensörü sıfırlamaz. Referans yeniden başlatıldığında silinir. Devam edilsin mi?')) return;
   try {
     const r = await postJSON('/data/sensors_ext/zero', {});
     const j = await r.json();
-    showMsg('counters', j.ok, j.ok ? `Sıfır noktası kalibre edildi (${j.zero_offset_bar} bar).` : j.error);
+    showMsg('counters', j.ok, j.ok ? `Geçici basınç referansı kaydedildi (${j.zero_offset_bar} bar).` : j.error);
   } catch (e) { showMsg('counters', false, 'Bağlantı hatası.'); }
 }
 
@@ -2139,7 +2144,7 @@ async function loadSensorsExt() {
     if (s.j13_max_value !== undefined) document.getElementById('sx_j13_max').value = s.j13_max_value;
     if (s.j18_mode) document.getElementById('sx_j18_mode').value = s.j18_mode;
     if (s.flow_pulses_per_liter !== undefined) document.getElementById('sx_ppl').value = s.flow_pulses_per_liter;
-    document.getElementById('sx_pwm_en').checked = !!s.pwm_enabled;
+    document.getElementById('sx_pwm_en').checked = false;
     if (s.pwm_freq_hz !== undefined) document.getElementById('sx_pwm_freq').value = s.pwm_freq_hz;
     document.getElementById('sx_can_en').checked = !!s.can_enabled;
     if (s.can_bitrate !== undefined) document.getElementById('sx_can_br').value = String(s.can_bitrate);
@@ -2491,6 +2496,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stopJ
 async function refreshStatus() {
   try {
     const st = await getJSON('/status');
+    const u = st.u17;
+    document.getElementById('u17-state').textContent = u?.state === 'ok'
+      ? `J10 kart hattı ${u.supply_v.toFixed(2)} V · J24 ${u.hall_v.toFixed(2)} V · Şönt 1 / 2 ${u.shunt1_a.toFixed(3)} / ${u.shunt2_a.toFixed(3)} A`
+      : ({disabled:'İzleme kapalı', waiting:'Veri bekleniyor', stale:'Ölçüm güncel değil', error:'U17 okunamadı'})[u?.state] || 'U17 verisi yok';
     document.getElementById('st_pressure').innerHTML = (st.pressure_bar?.toFixed(2) ?? '—') + '<span class="unit">bar</span>';
     document.getElementById('st_temperature').innerHTML = (st.temperature_c?.toFixed(1) ?? '—') + '<span class="unit">°C</span>';
     document.getElementById('st_reffreq').innerHTML = (st.reference_frequency_hz?.toFixed(2) ?? '—') + '<span class="unit">Hz</span>';
@@ -2552,6 +2561,7 @@ async function refreshStatus() {
     const pill = document.getElementById('hdr-pill');
     pill.className = 'pill err';
     document.getElementById('hdr-pill-text').textContent = 'bağlantı yok';
+    document.getElementById('u17-state').textContent = 'Bağlantı yok';
   }
 }
 

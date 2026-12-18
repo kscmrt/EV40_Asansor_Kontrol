@@ -6,6 +6,7 @@ status.pressureFactor / status.pressureOffset fields.
 """
 from __future__ import annotations
 
+import math
 import threading
 
 import logging
@@ -92,6 +93,16 @@ class PressureSensor:
         samples = [self._backend.read_raw() for _ in range(self._sample_count)]
         valid = [s for s in samples if s < 1023] or samples
         return round(sum(valid) / len(valid))
+
+    def reference_bar(self) -> float | None:
+        """Reject a faulty sample rather than saving it as the drift baseline."""
+        samples = [self._backend.read_raw() for _ in range(self._sample_count)]
+        bars = [raw * self._factor + self._offset for raw in samples]
+        if any(not 0 < raw < 1023 for raw in samples):
+            return None
+        if any(not math.isfinite(bar) or bar <= 0 for bar in bars):
+            return None
+        return sum(bars) / len(bars)
 
     def read_bar(self) -> float:
         raw = self.read_raw()

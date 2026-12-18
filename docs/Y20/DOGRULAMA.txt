@@ -1,0 +1,377 @@
+EV40-PRO Y20-B  /  2026-12-17T18:51:19
+PCB SHA-256  d567b21ac8aac8937cca084b15b7714c003939b7021194ce72e9694812c9cc58
+
+--- controller/.venv/Scripts/python -m pytest -q controller/tests ---
+........................................................................ [ 12%]
+........................................................................ [ 25%]
+..........................................s.....................s....... [ 38%]
+........................................................................ [ 50%]
+........................................................................ [ 63%]
+........................................................................ [ 76%]
+........................................................................ [ 89%]
+.............................................................            [100%]
+563 passed, 2 skipped in 12.41s
+
+--- controller/.venv/Scripts/python controller/hardware/ev40_y20/check.py ---
+OK: 290 parça, 218 net; GPIO eşlemesi controller.yaml ile aynı; 5 V yükü ~0.83 A; yalıtımlı taraf 23 net
+
+--- KiCad Python · pwm_audit.py ---
+{
+  "pad_distance_mm": {
+    "U18.6-C27.1": 3.655,
+    "U18.6-C28.1": 6.693,
+    "R_IS1.1-R_SEN1.1": 4.448,
+    "R_IS1.2-U_IS1.4": 3.33,
+    "R_IS2.1-R_SEN2.1": 4.448,
+    "R_IS2.2-U_IS2.4": 6.197
+  },
+  "tracks": {
+    "V_PWM_RAW": {
+      "min_width_mm": 2.5,
+      "summed_segment_mm": {
+        "In1.Cu": 16.226,
+        "In2.Cu": 16.488
+      },
+      "drills_mm": []
+    },
+    "V_PWM1": {
+      "min_width_mm": 1.25,
+      "summed_segment_mm": {
+        "F.Cu": 5.701,
+        "In1.Cu": 37.552,
+        "In2.Cu": 32.853
+      },
+      "drills_mm": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "V_PWM2": {
+      "min_width_mm": 1.25,
+      "summed_segment_mm": {
+        "F.Cu": 16.375,
+        "In1.Cu": 67.509
+      },
+      "drills_mm": [
+        0.6
+      ]
+    },
+    "PWM1_OUT": {
+      "min_width_mm": 1.25,
+      "summed_segment_mm": {
+        "F.Cu": 12.933,
+        "In2.Cu": 34.762
+      },
+      "drills_mm": [
+        0.6,
+        0.6
+      ]
+    },
+    "PWM2_OUT": {
+      "min_width_mm": 1.25,
+      "summed_segment_mm": {
+        "F.Cu": 7.44,
+        "In1.Cu": 44.811,
+        "In2.Cu": 8.039
+      },
+      "drills_mm": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "PWM1_SH": {
+      "min_width_mm": 1.25,
+      "summed_segment_mm": {
+        "F.Cu": 12.815
+      },
+      "drills_mm": []
+    },
+    "PWM2_SH": {
+      "min_width_mm": 1.25,
+      "summed_segment_mm": {
+        "F.Cu": 10.483,
+        "In1.Cu": 9.414
+      },
+      "drills_mm": [
+        0.6,
+        0.6
+      ]
+    },
+    "PWM1_G": {
+      "min_width_mm": 0.25,
+      "summed_segment_mm": {
+        "F.Cu": 7.681,
+        "In1.Cu": 11.431
+      },
+      "drills_mm": [
+        0.3,
+        0.3
+      ]
+    },
+    "PWM2_G": {
+      "min_width_mm": 0.25,
+      "summed_segment_mm": {
+        "F.Cu": 9.646
+      },
+      "drills_mm": []
+    },
+    "V12_GATE": {
+      "min_width_mm": 0.25,
+      "summed_segment_mm": {
+        "F.Cu": 17.499,
+        "In1.Cu": 55.305
+      },
+      "drills_mm": [
+        0.3
+      ]
+    }
+  },
+  "errors": []
+}
+
+--- KiCad Python · verify_pcb.py ---
+DRC uyarıları: 0
+DRC 0 hata, 0 bağlantısız
+OK: Kontrol edilen iz genişlikleri alt sınırı karşılıyor
+OK: Tüm viaların annular ring değeri >= 0,15 mm
+OK: Komşu katmanlarda şebeke-GND çakışması 0
+OK: H1 -> SG bakır mesafesi 2.80 mm (>= 2,50 mm)
+OK: U1 termal via sayısı 21
+OK: FID1, FID2, FID3 mevcut
+Y20 PCB otomatik kontrolleri geçti. Akım ve ısıl yeterlilik ölçülmedi.
+
+--- KiCad CLI · pcb drc --format json --severity-all --units mm ---
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-17T18:51:19",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        },
+        {
+            "description": "Footprint not found in libraries",
+            "key": "lib_footprint_issues"
+        },
+        {
+            "description": "Footprint doesn't match copy in library",
+            "key": "lib_footprint_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.8",
+    "schematic_parity": [],
+    "source": "ev40_kart.kicad_pcb",
+    "unconnected_items": [],
+    "violations": []
+}
+
+--- Bağımsız yeniden oluşturma · build_y20.py --rebuild ---
+Replay: C:\Users\Asus\AppData\Local\Temp\ev40-y20-n0k47ebq\pcb
+C:\Program Files\KiCad\10.0\bin\python.exe pi_model.py
+yazıldı: C:\Users\Asus\AppData\Local\Temp\ev40-y20-n0k47ebq\pcb\3d\pi_zero2w.wrl
+yazıldı: C:\Users\Asus\AppData\Local\Temp\ev40-y20-n0k47ebq\pcb\3d\pi_zero2w.step
+C:\Program Files\KiCad\10.0\bin\python.exe dcdc_footprint.py
+yazıldı: C:\Users\Asus\AppData\Local\Temp\ev40-y20-n0k47ebq\pcb\ev40.pretty\Mornsun_B_S-2WR3_SIP.kicad_mod ve 3d/Mornsun_B_S-2WR3_SIP.wrl/.step
+C:\Program Files\KiCad\10.0\bin\python.exe build_pcb.py
+kaydedildi: C:\Users\Asus\AppData\Local\Temp\ev40-y20-n0k47ebq\pcb\ev40_kart.kicad_pcb (290 parça + 8 delik, 218 net)
+C:\Program Files\KiCad\10.0\bin\python.exe finish_pcb.py
+iz/via sayısı: 3338
+via halka düzeltmesi: 4 via genişletildi
+şebeke katmanlar-arası keepout bölgesi: 538
+U1 termal via: 4
+stitching via: GND=41, SG=7
+kaydedildi: C:\Users\Asus\AppData\Local\Temp\ev40-y20-n0k47ebq\pcb\ev40_kart.kicad_pcb
+C:\Program Files\KiCad\10.0\bin\python.exe silk_fix.py
+serigrafi: 40 referans taşındı, 6 referans gizlendi (yer yok)
+C:\Program Files\KiCad\10.0\bin\python.exe refine.py
+U1 thermal vias 21 pitch 1.1
+C:\Program Files\KiCad\10.0\bin\python.exe legend.py
+moved MODBUS RS485 20.0 14.94 -> 20.0 15.13
+moved -/N 57.56 15.89 -> 57.56 15.29
+moved J17 SG 2.0 16.0 -> 4.6 16.6
+moved J20 BOBIN 61.9 17.24 -> 61.9 17.44
+moved J4 VALF1/A3 74.8 17.34 -> 74.8 17.55
+moved J5 ASAGI 1 89.5 17.34 -> 89.5 17.55
+moved J6 ASAGI 2 104.2 17.34 -> 104.2 17.55
+moved J7 ALARM 1 121.5 17.34 -> 121.5 17.55
+moved J8 ALARM 2 141.3 17.34 -> 141.3 17.55
+moved J9 YEDEK 161.1 17.34 -> 161.1 17.55
+moved 0-10V 13.48 20.43 -> 12.88 20.43
+moved OK 93.5 40.5 -> 91.9 40.5
+moved K3 98.49 49.32 -> 99.09 49.32
+moved K4 115.79 49.32 -> 115.79 52.12
+moved K6 155.39 49.32 -> 154.99 50.52
+moved J1 PI ALT 64.0 53.4 -> 64.0 52.4
+moved RUN 36.72 56.02 -> 36.72 57.22
+moved RST 36.72 62.52 -> 36.72 61.92
+moved DO3 36.72 69.02 -> 38.32 67.62
+moved DO4 36.72 75.52 -> 36.32 75.52
+moved 3V 144.35 92.54 -> 144.35 92.34
+moved SC 144.35 95.08 -> 144.35 95.28
+moved 1:AP 117.8 95.15 -> 116.6 95.15
+moved 2:TEL 122.7 95.15 -> 124.5 94.95
+moved A- 51.96 99.16 -> 51.96 99.56
+moved B+ 57.04 99.16 -> 57.04 99.56
+moved C- 76.96 99.16 -> 76.96 99.56
+moved D+ 82.04 99.16 -> 82.04 99.56
+moved I- 101.96 99.16 -> 101.96 99.56
+moved G1+ 107.04 99.16 -> 107.04 99.56
+moved J14 YAG 126.0 99.52 -> 121.8 99.52
+moved J18 144.0 99.6 -> 144.6 99.4
+moved J19 141.6 87.5 -> 143.0 87.9
+C:\Program Files\KiCad\10.0\bin\kicad-cli.exe pcb drc --format json --severity-all --units mm -o out/drc.json ev40_kart.kicad_pcb
+0 ihlal bulundu
+0 baDRC (TasarC:\Program Files\KiCad\10.0\bin\python.exe pwm_audit.py
+{
+  "pad_distance_mm": {
+    "U18.6-C27.1": 3.655,
+    "U18.6-C28.1": 6.693,
+    "R_IS1.1-R_SEN1.1": 4.448,
+    "R_IS1.2-U_IS1.4": 3.33,
+    "R_IS2.1-R_SEN2.1": 4.448,
+    "R_IS2.2-U_IS2.4": 6.197
+  },
+  "tracks": {
+    "V_PWM_RAW": {
+      "min_width_mm": 2.5,
+      "summed_segment_mm": {
+        "In1.Cu": 16.226,
+        "In2.Cu": 16.488
+      },
+      "drills_mm": []
+    },
+    "V_PWM1": {
+      "min_width_mm": 1.25,
+      "summed_segment_mm": {
+        "F.Cu": 5.701,
+        "In1.Cu": 37.552,
+        "In2.Cu": 32.853
+      },
+      "drills_mm": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "V_PWM2": {
+      "min_width_mm": 1.25,
+      "summed_segment_mm": {
+        "F.Cu": 16.375,
+        "In1.Cu": 67.509
+      },
+      "drills_mm": [
+        0.6
+      ]
+    },
+    "PWM1_OUT": {
+      "min_width_mm": 1.25,
+      "summed_segment_mm": {
+        "F.Cu": 12.933,
+        "In2.Cu": 34.762
+      },
+      "drills_mm": [
+        0.6,
+        0.6
+      ]
+    },
+    "PWM2_OUT": {
+      "min_width_mm": 1.25,
+      "summed_segment_mm": {
+        "F.Cu": 7.44,
+        "In1.Cu": 44.811,
+        "In2.Cu": 8.039
+      },
+      "drills_mm": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "PWM1_SH": {
+      "min_width_mm": 1.25,
+      "summed_segment_mm": {
+        "F.Cu": 12.815
+      },
+      "drills_mm": []
+    },
+    "PWM2_SH": {
+      "min_width_mm": 1.25,
+      "summed_segment_mm": {
+        "F.Cu": 10.483,
+        "In1.Cu": 9.414
+      },
+      "drills_mm": [
+        0.6,
+        0.6
+      ]
+    },
+    "PWM1_G": {
+      "min_width_mm": 0.25,
+      "summed_segment_mm": {
+        "F.Cu": 7.681,
+        "In1.Cu": 11.431
+      },
+      "drills_mm": [
+        0.3,
+        0.3
+      ]
+    },
+    "PWM2_G": {
+      "min_width_mm": 0.25,
+      "summed_segment_mm": {
+        "F.Cu": 9.646
+      },
+      "drills_mm": []
+    },
+    "V12_GATE": {
+      "min_width_mm": 0.25,
+      "summed_segment_mm": {
+        "F.Cu": 17.499,
+        "In1.Cu": 55.305
+      },
+      "drills_mm": [
+        0.3
+      ]
+    }
+  },
+  "errors": []
+}
+C:\Program Files\KiCad\10.0\bin\python.exe verify_pcb.py
+DRC uyarıları: 0
+DRC 0 hata, 0 bağlantısız
+OK: Kontrol edilen iz genişlikleri alt sınırı karşılıyor
+OK: Tüm viaların annular ring değeri >= 0,15 mm
+OK: Komşu katmanlarda şebeke-GND çakışması 0
+OK: H1 -> SG bakır mesafesi 2.80 mm (>= 2,50 mm)
+OK: U1 termal via sayısı 21
+OK: FID1, FID2, FID3 mevcut
+Y20 PCB otomatik kontrolleri geçti. Akım ve ısıl yeterlilik ölçülmedi.
+
+--- node --check · index.html içindeki JavaScript ---
+Başarılı, çıkış kodu 0. Standart çıktı yok.
+--- bash -n controller/deploy/install-wifi-ap.sh ---
+Başarılı, çıkış kodu 0. Standart çıktı yok.

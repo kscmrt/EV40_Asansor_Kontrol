@@ -2,18 +2,15 @@
 # Run this ON THE PI, from inside the copied controller/ directory:
 #   cd controller && sudo deploy/install-wifi-ap.sh
 #
-# Turns the Pi's own wlan0 into an access point broadcasting SSID "ev40m"
-# (open, no password -- see deploy/hostapd.conf), with a phone able to join
-# at 192.168.4.x and reach the controller API at 192.168.4.1:8080 -- the
-# same "phone connects to the elevator's own wifi" setup the original
-# device used (hostapd + dnsmasq, confirmed from its own .bash_history).
+# Legacy WPA2-PSK service AP, ev40m at 192.168.4.1:8080.
+# Requires a terminal and a unique passphrase. Never install the template alone.
 #
 # NOTE: this is the classic dhcpcd+hostapd+dnsmasq approach (Raspberry Pi
 # OS Bullseye and earlier). If your Pi runs Raspberry Pi OS Bookworm with
 # NetworkManager instead of dhcpcd, this script will warn you rather than
 # silently fight with it -- ask if you hit that.
 
-set -e
+set -eu
 
 if [ "$(id -u)" != "0" ]; then
   echo "run this with sudo: sudo deploy/install-wifi-ap.sh" >&2
@@ -29,6 +26,12 @@ fi
 
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
+echo "WPA2 is mandatory. Changing wlan0 may disconnect your session." >&2
+staged="$(mktemp /run/ev40-hostapd.XXXXXX)"
+trap 'rm -f "$staged"' EXIT
+trap 'exit 1' HUP INT TERM
+python3 "$PROJECT_DIR/deploy/prepare_ap.py" "$staged"
+
 echo "installing hostapd + dnsmasq..."
 apt-get update -qq
 apt-get install -y hostapd dnsmasq
@@ -36,7 +39,7 @@ apt-get install -y hostapd dnsmasq
 echo "stopping services while we configure..."
 systemctl stop hostapd dnsmasq 2>/dev/null || true
 
-cp "$PROJECT_DIR/deploy/hostapd.conf" /etc/hostapd/hostapd.conf
+install -o root -g root -m 600 "$staged" /etc/hostapd/hostapd.conf
 
 if grep -q '^DAEMON_CONF=' /etc/default/hostapd 2>/dev/null; then
   sed -i 's#^DAEMON_CONF=.*#DAEMON_CONF="/etc/hostapd/hostapd.conf"#' /etc/default/hostapd
@@ -67,7 +70,7 @@ systemctl restart dnsmasq
 systemctl restart hostapd
 
 echo
-echo "done. SSID 'ev40m' (open) should now be broadcasting."
+echo "done. SSID 'ev40m' (WPA2-PSK) should now be broadcasting."
 echo "a reboot is the most reliable way to confirm everything comes up"
 echo "together on boot: sudo reboot"
 echo

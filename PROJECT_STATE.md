@@ -2,6 +2,13 @@
 
 Son Güncelleme: **2026-12-17** | Aktif Donanım Revizyonu: **Y19 (`200 × 115 mm`, 4 Katman)**
 
+## Y20-B mühendislik çalışması
+
+- [Y20 tasarımı](docs/Y20/README.md) ve [doğrulama kayıtları](docs/Y20/DOGRULAMA.txt). Kaynak kart `controller/hardware/ev40_y20/pcb/ev40_kart.kicad_pcb` dosyasıdır. Y19 üretim arşivi korunmuştur.
+- Y20-B 230 × 115 mm, dört katman, 290 parça ve 218 ağ içerir. KiCad 10.0.8 etkin kontrollerinde 0 hata, 0 uyarı, 0 bağlantısız öğe. Kayıtlı B rotasından bağımsız yeniden oluşturma da geçti.
+- U3 ve U17 toprak bağlantıları düzeltildi. U1 altında 21 termal via var. PWM ana beslemesinde en dar yol 2,50 mm, kanal ve şönt yollarında 1,25 mm.
+- J25 pozitif PWM beslemesi ayrıldı. GND ortak. U17 yalnız J10 tarafındaki V24 hattını izliyor. J22 yazılım kilidi korunuyor. Yük, ısınma, koruma ve saha uygunluğu henüz doğrulanmadı.
+
 ## 1. Tamamlanan Donanım (PCB Y19)
 - **Üretim Paketi:** `GUNCEL_Y19/` ve `GUNCEL_Y19/EV40_kart_Y19_uretim.zip` (önceki revizyonlar `ARSIV/Y8..Y18/` içinde).
 - **Doğrulama:**
@@ -26,14 +33,17 @@ Son Güncelleme: **2026-12-17** | Aktif Donanım Revizyonu: **Y19 (`200 × 115 m
   - `J11` izole RS-485, `J17` izole analog (`0–10V`), `J15` 4× PhotoMOS, `J16` 3× 24V DI, `J12` basınç, `J13` yedek 4–20mA, `J14` DS18B20, `J19` OLED I2C, `SW_DRV` (5'li), `SW_CFG` (2'li: AP/TEL).
 
 ## 2. Tamamlanan Yazılım & Testler (`controller/`)
-- **Test Paketi (`pytest`):** **`532 passed, 2 skipped`**.
+- **Test paketi** — `563 passed, 2 skipped`. Y19 ve Y20 regresyon testleri dahildir.
 - **Y19 Yazılım Yenilikleri:**
   - Tam Valf Kütüphanesi (`VALVE_PROFILES`: `blain_ev40`, `blain_ev4`, `blain_sev`, `gmv_3010_vvvf`, `bucher_lrv`, `bucher_ivalve`, `moris_algi`, `ev40`, `gmv_blain_bucher`, `custom`) + Web UI'dan tek tıkla profil seçimi ve otomatik doldurma.
-  - `POST /data/sensors_ext/zero` + **"Sensör Sıfır Kalibrasyonu (Zero-Point)"** (`zero_point_drift` teşhisi).
+  - `POST /data/sensors_ext/zero` ile geçerli ölçüm geçici basınç sapma referansı olarak saklanır. İşlem sensör ölçeğini değiştirmez.
   - `SIU-1` takip sapması (`tracking_deviation`) ve kart aşırı sıcaklık (`board_overtemp >= 70 °C`) izleme (`diagnostics.py`).
   - `POST /data/jog` + Web UI **"Manuel Sürüş (Bas-Bırak)"** (`0,70 s` deadman timeout, pano sinyali ve yön kilidi).
   - `GET /data/valves`, `POST /data/valves/set`, `GET /data/sensors_ext`, `POST /data/sensors_ext/set`, `a3_monitor`, `oil_level`.
   - Wi-Fi AP/TEL DIP anahtar kontrolü, 1–5 flaş hata LED kodları, OLED durum ekranı, tek tıkla `/diagnostics.zip`, `pi_kurulum/` (`overlayroot` + `config.txt` boot GPIO kilidi).
 
+- Eski dhcpcd servis ağı kurulumu WPA2-PSK/CCMP ve benzersiz parola gerektirir. Saha imajları otomatik güncellenmez. [Pi kurulumu](pi_kurulum/KURULUM.md)
+
 ## 3. Dokümantasyon
-- `controller/hardware/ev40_kart/KULLANMA_KILAVUZU.html` ve `KULLANMA_KILAVUZU.pdf` (Y19 `J24`, `INA180A1`, `ADS1115`, `V24_MON`, Valf Kütüphanesi, `SIU-1`, `Zero-Point` dahil) güncellendi ve `GUNCEL_Y19/` içine kopyalandı.
+- **Revizyon uyarısı** — GUNCEL_Y19 klasöründe ve üretim ZIP dosyasında yer alan teknik PDF, Y18 revizyonudur. Y19 montajı için kullanmayın.
+- [Y19 inceleme raporu ve yeni kılavuzlar](docs/Y19/README.md). J22 etkinleştirme ayarı kilitli. U17 izleme eklendi, fiziksel ölçüm bekliyor. Y19-B0 yalnızca yüksüz tezgâh varyantıdır.

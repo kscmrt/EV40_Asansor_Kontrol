@@ -384,6 +384,7 @@ learn:
 
   continuous: true
 system:
+  y19_u17: true  # ADS1115 0x49, Y19 only. Disable for boards without U17.
   identification: "ev40-controller-dev"
   version: "0.1.0-dev"
 
